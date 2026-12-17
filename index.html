@@ -22,16 +22,12 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 .side-nav{display:none}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--bg1);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(6,1fr);height:58px}
 .bn{border:none;background:none;color:var(--t2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;position:relative}
-.bn-ic{font-size:17px;line-height:1}
-.bn.on{color:var(--red);font-weight:800}
+.bn-ic{font-size:17px;line-height:1}.bn.on{color:var(--red);font-weight:800}
 @media(min-width:820px){
-  body{padding-bottom:20px;padding-left:86px}
-  .bottom-nav{display:none}
+  body{padding-bottom:20px;padding-left:86px}.bottom-nav{display:none}
   .side-nav{display:flex;flex-direction:column;gap:4px;position:fixed;top:54px;left:0;bottom:0;width:86px;background:var(--bg1);border-right:1px solid var(--bd);padding:10px 6px;z-index:55}
   .sn{border:none;background:none;color:var(--t2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:10px;font-size:11px;font-weight:600;position:relative}
-  .sn:hover{background:var(--bg2)}
-  .sn.on{background:var(--red-s);color:var(--red);font-weight:800}
-  .sn-ic{font-size:20px}
+  .sn:hover{background:var(--bg2)}.sn.on{background:var(--red-s);color:var(--red);font-weight:800}.sn-ic{font-size:20px}
 }
 .tc{display:none;max-width:1280px;margin:0 auto}.tc.on{display:block}
 .pad{padding:14px}
@@ -53,15 +49,13 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 .sz-bar{width:76px;flex-shrink:0;background:var(--bg1);border-right:1px solid var(--bd);position:sticky;top:150px;height:calc(100vh - 205px);overflow-y:auto}
 .sz-i{padding:10px 5px;font-size:11.5px;font-weight:600;color:var(--t2);text-align:center;border-bottom:1px solid var(--bg2);cursor:pointer}
 .sz-i.on{background:var(--red-s);color:var(--red);font-weight:800;border-left:3px solid var(--red)}
-.list-a{flex:1;min-width:0;padding:12px}
-.l-info{font-size:12px;color:var(--t2);margin-bottom:9px}
+.list-a{flex:1;min-width:0;padding:12px}.l-info{font-size:12px;color:var(--t2);margin-bottom:9px}
 .p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
 @media(min-width:640px){.p-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}}
 .p-card{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r12);overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .p-card:hover{border-color:#E0B4B6;box-shadow:0 4px 12px rgba(0,0,0,.07)}
 .p-img{width:100%;aspect-ratio:1/1;background:#EEF0F4;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.p-img img{width:100%;height:100%;object-fit:cover}
-.noimg{font-size:11px;color:var(--t3)}
+.p-img img{width:100%;height:100%;object-fit:cover}.noimg{font-size:11px;color:var(--t3)}
 .t-sz{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}
 .t-km{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px}
 .p-bd{padding:9px;flex:1;display:flex;flex-direction:column;gap:4px}
@@ -71,9 +65,12 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 .p-ny{font-size:12.5px;font-weight:800}.p-km{font-size:12.5px;font-weight:800;color:var(--red);margin-top:2px}
 .strike{text-decoration:line-through;color:var(--t3);font-weight:500;font-size:11px}
 .nk-hdr{font-size:12.5px;font-weight:800;color:var(--red);background:var(--red-s);border-left:4px solid var(--red);padding:8px 12px;border-radius:6px;margin:12px 0 10px}
-.nk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
-.nk-card{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r12);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.nk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.nk-card{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r12);overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .nk-card:hover{border-color:var(--red)}
+.nk-img{width:100%;height:145px;background:#EEF0F4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nk-img img{width:100%;height:100%;object-fit:cover}
+.nk-bd{padding:11px;display:flex;flex-direction:column;gap:5px;flex:1}
 .nk-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .nk-bg{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--bg2);color:var(--t2);white-space:nowrap}
 .nk-ln{display:flex;justify-content:space-between;font-size:12.5px}
@@ -135,11 +132,11 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 <header class="topbar">
   <div class="tb-brand" onclick="swTab('danhmuc')">
     <div class="tb-logo">DT</div>
-    <div><div class="tb-title">Đồng Tâm Sales Tool</div><span class="tb-sub" id="sync-status">Đang đồng bộ Google Sheets...</span></div>
+    <div><div class="tb-title">Đồng Tâm Sales Tool</div><span class="tb-sub" id="sync-status">Đang đồng bộ dữ liệu...</span></div>
   </div>
   <div class="tb-right">
     <button class="tb-btn" onclick="openZN()" title="Zalo nhanh">💬</button>
-    <button class="tb-btn" onclick="loadAll()" title="Tải lại">↻</button>
+    <button class="tb-btn" onclick="loadAll()" title="Đồng bộ ngay">↻</button>
     <button class="tb-btn" onclick="swTab('don')">🛒 <span id="top-bg" class="badge">0</span></button>
   </div>
 </header>
@@ -185,11 +182,7 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
   </div>
   <div class="tra-body">
     <div class="sz-bar" id="sz-bar"></div>
-    <div class="list-a">
-      <div class="l-info" id="pcount">Đang tải...</div>
-      <div id="plist" class="p-grid"></div>
-      <div id="pag" class="pag"></div>
-    </div>
+    <div class="list-a"><div class="l-info" id="pcount">Đang tải...</div><div id="plist" class="p-grid"></div><div id="pag" class="pag"></div></div>
   </div>
 </section>
 
@@ -242,11 +235,10 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 
 <div id="bd" class="backdrop" onclick="closeModals()"></div>
 
-<!-- CHI TIẾT GẠCH -->
 <div id="dp" class="dp">
   <div class="dp-hd"><div><div id="dp-ma" class="dp-ma"></div><div id="dp-sub" class="dp-sub"></div></div><button class="dp-x" onclick="closeModals()">✕</button></div>
   <div class="dp-sc">
-    <div id="dp-iw" class="dp-iw" onclick="zoomImg()"><img id="dp-img" src="" alt=""/></div>
+    <div id="dp-iw" class="dp-iw" onclick="zoomSrc(curP?.img)"><img id="dp-img" src="" alt=""/></div>
     <div class="s-lbl">Giá niêm yết (đã gồm VAT)</div>
     <div class="pg2"><div class="pb"><p>Giá niêm yết / m²</p><p id="dp-ny1"></p></div><div class="pb"><p>Giá niêm yết / thùng</p><p id="dp-ny2"></p></div></div>
     <div id="dp-km-w" style="display:none">
@@ -265,10 +257,10 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
   <div class="dp-ft"><button class="bm b-blue" onclick="copyGachZalo()">💬 Copy Zalo</button><button class="bm b-red" onclick="addGach()">🛒 Thêm vào đơn</button></div>
 </div>
 
-<!-- CHI TIẾT NGÓI & GẠCH KÍNH -->
 <div id="nk-dp" class="dp">
   <div class="dp-hd"><div><div id="nk-ma" class="dp-ma"></div><div id="nk-sub" class="dp-sub"></div></div><button class="dp-x" onclick="closeModals()">✕</button></div>
   <div class="dp-sc">
+    <div id="nk-iw" class="dp-iw" onclick="zoomSrc(curNk?.img)" style="display:none"><img id="nk-img" src="" alt=""/></div>
     <div id="nk-pr"></div>
     <div class="calc">
       <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:6px">Số lượng dự kiến (<span id="nk-un">viên</span>)</div>
@@ -279,7 +271,6 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
   <div class="dp-ft"><button class="bm b-blue" onclick="copyNkZalo()">💬 Copy Zalo</button><button class="bm b-red" onclick="addNk()">🛒 Thêm vào đơn</button></div>
 </div>
 
-<!-- ZALO NHANH -->
 <div id="zn" class="zn">
   <div class="dp-hd"><div style="font-size:15px;font-weight:800">💬 Zalo nhanh (Gạch · Ngói · Kính)</div><button class="dp-x" onclick="closeModals()">✕</button></div>
   <div style="padding:12px 14px;overflow-y:auto">
@@ -295,9 +286,7 @@ body{background:var(--bg2);color:var(--t1);padding-bottom:70px}
 <div id="print-area"></div>
 
 <script>
-const BASE='https://docs.google.com/spreadsheets/d/e/2PACX-1vRcb_JLFW9N1iNa_TNLNL3SF06MgEXwKxgMglYMzlxHzEmChDocR97lA57PupRzUdMvH64nac-pkMjO/pub';
-const URL_SP=BASE+'?gid=0&single=true&output=csv';
-const URL_NK=BASE+'?gid=189595921&single=true&output=csv';
+const API_URL='https://script.google.com/macros/s/AKfycbxx_Q1ezxgPuZFYHMbILVvx4TOErfJs8OUCVZsgaaBiXwbcGsC_5sb0ewKV1XEpv0bF/exec';
 
 let products=[],ngoiList=[],kinhList=[],cart=JSON.parse(localStorage.getItem('dt_cart_v3')||'[]');
 let curNganh='all',curSize='all',onlyImg=false,curPage=0,sf='all',curP=null,dpU='m2',curNk=null,curNkT='ngoi';
@@ -307,42 +296,39 @@ function toast(m){const t=el('toast');t.textContent=m;t.style.display='block';cl
 function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function fmt(n){return n>0?Math.round(n).toLocaleString('vi-VN')+' ₫':'Liên hệ';}
 function num(v){if(!v)return 0;let s=String(v).replace(/[^\d.,-]/g,'').trim();if(!s)return 0;if(s.includes('.')&&s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(',')){const p=s.split(',');s=p[p.length-1].length===3?s.replace(/,/g,''):s.replace(',','.');}else if(s.includes('.')){const p=s.split('.');if(p[p.length-1].length===3)s=s.replace(/\./g,'');}return parseFloat(s)||0;}
-function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i],n=t[i+1];if(q){if(ch==='"'&&n==='"'){c+='"';i++;}else if(ch==='"')q=false;else c+=ch;}else{if(ch==='"')q=true;else if(ch===','){r.push(c);c='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&n==='\n')i++;r.push(c);if(r.some(x=>x.trim()!==''))rows.push(r);r=[];c='';}else c+=ch;}}if(c||r.length){r.push(c);rows.push(r);}return rows;}
 function bestP(p){const a=[p.giaKC,p.giaND].filter(x=>x>0);return a.length?Math.min(...a):p.giaM2;}
-
-function parseNK(rows){
-  const nm=new Map(),km=new Map();let sec='';
-  rows.forEach(r=>{
-    const c0=(r[0]||'').trim(), up=r.join(' ').toUpperCase();
-    if(up.includes('NIÊM YẾT NGÓI')){sec='nl';return;}
-    if(up.includes('ĐẠI LÝ')&&up.includes('NGÓI')){sec='nd';return;}
-    if(up.includes('NIÊM YẾT GẠCH KÍNH')){sec='kl';return;}
-    if(up.includes('ĐẠI LÝ')&&up.includes('GẠCH KÍNH')){sec='kd';return;}
-    if(!/^\d+$/.test(c0))return;
-    if(sec==='nl'){const ten=(r[2]||'').trim();if(!ten)return;nm.set(ten.toLowerCase(),{pl:(r[1]||'').trim(),ten,qc:(r[3]||'').trim(),vt:num(r[4])||1,gv:num(r[5]),gt:num(r[6]),k1:0,k2:0,g1:0,g2:0});}
-    else if(sec==='nd'){const ten=(r[2]||'').trim(),k=ten.toLowerCase(),it=nm.get(k)||{pl:(r[1]||'').trim(),ten,qc:(r[3]||'').trim(),vt:num(r[4])||1,gv:0,gt:0};it.k1=num(r[5]);it.k2=num(r[6]);it.g1=num(r[7]);it.g2=num(r[8]);nm.set(k,it);}
-    else if(sec==='kl'){const ma=(r[2]||'').trim();if(!ma)return;km.set(ma,{ma,qc:(r[3]||'').trim(),vt:num(r[4])||16,gt:num(r[5]),gv:num(r[6]),k1:0,k2:0,k3:0,g1:0,g2:0,g3:0});}
-    else if(sec==='kd'){const ma=(r[2]||'').trim(),it=km.get(ma)||{ma,qc:(r[3]||'').trim(),vt:num(r[4])||16,gt:0,gv:0};it.k1=num(r[5]);it.k2=num(r[6]);it.k3=num(r[7]);it.g1=num(r[8]);it.g2=num(r[9]);it.g3=num(r[10]);km.set(ma,it);}
-  });
-  ngoiList=[...nm.values()]; kinhList=[...km.values()];
-}
+function zoomSrc(src){if(!src)return;el('lb-img').src=src;el('lb').classList.add('open');}
 
 async function loadAll(){
-  el('sync-status').textContent='Đang đồng bộ Sheet...';
-  const ts='&t='+Date.now();
+  el('sync-status').textContent='Đang đồng bộ trực tiếp...';
   try{
-    const [r1,r2]=await Promise.all([fetch(URL_SP+ts),fetch(URL_NK+ts).catch(()=>null)]);
-    const rows=parseCSV(await r1.text()), h=rows[0].map(x=>x.trim()), ix=n=>h.indexOf(n);
-    products=rows.slice(1).map(r=>{
-      const ma=(r[ix('Ma_Gach')]||'').trim();if(!ma)return null;
-      const cn=(r[ix('Can_Nang')]||'').trim();
-      return{ma,kt:(r[ix('Kich_Thuoc')]||'').trim(),cn,kg:num(cn),nh:(r[ix('Nganh_Hang')]||'').trim(),qc:(r[ix('Quy_Cach')]||'').trim(),m2:num(r[ix('M2_Moi_Thung')])||1,bm:(r[ix('Be_Mat_Tinh_Nang')]||'').trim(),giaM2:num(r[ix('Gia_Niem_Yet_M2')]),giaTh:num(r[ix('Gia_Niem_Yet_Thung')]),giaKC:num(r[ix('Gia_Khuyen_Mai_KC')]),giaND:num(r[ix('Gia_Khuyen_Mai_Nha_Dep')]),img:(r[ix('Link_Anh')]||'').trim()};
-    }).filter(Boolean);
-    if(r2&&r2.ok)parseNK(parseCSV(await r2.text()));
+    const res=await fetch(API_URL+'?t='+Date.now());
+    const data=await res.json();
+    products=(data.sanPham||[]).filter(r=>r.Ma_Gach).map(r=>({
+      ma:r.Ma_Gach,kt:r.Kich_Thuoc||'',cn:r.Can_Nang||'',kg:num(r.Can_Nang),
+      nh:r.Nganh_Hang||'',qc:r.Quy_Cach||'',m2:num(r.M2_Moi_Thung)||1,bm:r.Be_Mat_Tinh_Nang||'',
+      giaM2:num(r.Gia_Niem_Yet_M2),giaTh:num(r.Gia_Niem_Yet_Thung),
+      giaKC:num(r.Gia_Khuyen_Mai_KC),giaND:num(r.Gia_Khuyen_Mai_Nha_Dep),img:r.Link_Anh||''
+    }));
+    ngoiList=(data.ngoi||[]).filter(r=>r.Ten_SP).map(r=>({
+      pl:r.Phan_Loai||'',ten:r.Ten_SP,qc:r.Quy_Cach_mm||'',vt:num(r.Vien_Moi_Thung)||1,
+      gv:num(r.Gia_Le_Vien_VAT),gt:num(r.Gia_Le_Thung_VAT),
+      k1:num(r.DL_Kho_Duoi_1500),k2:num(r.DL_Kho_Tu_1500),
+      g1:num(r.DL_Giao_Duoi_1500),g2:num(r.DL_Giao_Tu_1500),img:r.Link_Anh||''
+    }));
+    kinhList=(data.gachKinh||[]).filter(r=>r.Ma_Hang).map(r=>({
+      ma:r.Ma_Hang,qc:r.Quy_Cach_cm||'',vt:num(r.Vien_Moi_Thung)||16,
+      gt:num(r.Gia_Le_Thung_VAT),gv:num(r.Gia_Le_Vien_VAT),
+      k1:num(r.DL_Kho_Duoi_20),k2:num(r.DL_Kho_21_49),k3:num(r.DL_Kho_Tu_50),
+      g1:num(r.DL_Giao_Duoi_20),g2:num(r.DL_Giao_21_49),g3:num(r.DL_Giao_Tu_50),img:r.Link_Anh||''
+    }));
     el('sync-status').textContent=`${products.length} gạch · ${ngoiList.length} ngói · ${kinhList.length} kính`;
     buildHome();renderList();renderNgoi();renderKinh();renderSale();updBadges();
-    toast('Đã đồng bộ dữ liệu!');
-  }catch(e){el('sync-status').textContent='Lỗi tải dữ liệu';el('pcount').textContent='Không tải được CSV từ Google Sheets.';}
+    toast('Đã đồng bộ dữ liệu mới nhất!');
+  }catch(e){
+    el('sync-status').textContent='Lỗi kết nối API';
+    el('pcount').textContent='Không tải được dữ liệu từ Apps Script. Kiểm tra quyền truy cập "Bất kỳ ai".';
+  }
 }
 
 function buildHome(){
@@ -379,23 +365,28 @@ function renderList(){
   const fl=products.filter(p=>(curNganh==='all'||p.nh.toLowerCase()===curNganh.toLowerCase())&&(curSize==='all'||p.kt===curSize)&&(!onlyImg||p.img)&&(!q||p.ma.toLowerCase().includes(q)||p.bm.toLowerCase().includes(q)||p.kt.toLowerCase().includes(q)));
   const tp=Math.max(1,Math.ceil(fl.length/PG));if(curPage>=tp)curPage=0;
   const sl=fl.slice(curPage*PG,(curPage+1)*PG);
-  el('pcount').textContent=`Hiển thị ${sl.length} /${fl.length} sản phẩm`;
+  el('pcount').textContent=`Hiển thị ${sl.length} / ${fl.length} sản phẩm`;
   el('plist').innerHTML=sl.length?sl.map(cardHTML).join(''):'<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--t2)">Không tìm thấy mã gạch phù hợp.</div>';
   let pg='';if(tp>1)for(let i=0;i<tp;i++)pg+=`<button class="${i===curPage?'on':''}" onclick="curPage=${i};renderList();window.scrollTo(0,0)">${i+1}</button>`;
   el('pag').innerHTML=pg;
 }
 function renderNgoi(){
-  const mk=(n,i)=>`<div class="nk-card" onclick="openNK('ngoi',${i})"><div class="nk-hd"><div class="p-cd">${esc(n.ten)}</div><span class="nk-bg">${n.vt} v/thùng</span></div><div class="p-mt">Quy cách: ${esc(n.qc)} mm</div><div class="p-pr"><div class="nk-ln"><span>Niêm yết/viên:</span><b style="color:var(--red)">${fmt(n.gv)}</b></div><div class="nk-ln"><span>Niêm yết/thùng:</span><b>${fmt(n.gt)}</b></div>${n.k1?`<div class="nk-ln" style="color:var(--green)"><span>ĐL C2 (kho):</span><b>${fmt(n.k2||n.k1)}/v</b></div>`:''}</div></div>`;
+  const mk=(n,i)=>`<div class="nk-card" onclick="openNK('ngoi',${i})">${n.img?`<div class="nk-img"><img src="${esc(n.img)}" loading="lazy" alt="${esc(n.ten)}"></div>`:''}<div class="nk-bd"><div class="nk-hd"><div class="p-cd">${esc(n.ten)}</div><span class="nk-bg">${n.vt} v/thùng</span></div><div class="p-mt">Quy cách: ${esc(n.qc)} mm</div><div class="p-pr"><div class="nk-ln"><span>Niêm yết/viên:</span><b style="color:var(--red)">${fmt(n.gv)}</b></div><div class="nk-ln"><span>Niêm yết/thùng:</span><b>${fmt(n.gt)}</b></div>${n.k1?`<div class="nk-ln" style="color:var(--green)"><span>ĐL C2 (kho):</span><b>${fmt(n.k2||n.k1)}/v</b></div>`:''}</div></div></div>`;
   const lop=[],pk=[];ngoiList.forEach((n,i)=>(n.pl.toLowerCase().includes('lợp')?lop:pk).push(mk(n,i)));
   el('ngoi-lop').innerHTML=lop.join('')||'<div style="color:var(--t2);font-size:13px">Chưa có dữ liệu ngói.</div>';
   el('ngoi-pk').innerHTML=pk.join('');
 }
 function renderKinh(){
-  el('kinh-list').innerHTML=kinhList.map((k,i)=>`<div class="nk-card" onclick="openNK('kinh',${i})"><div class="nk-hd"><div class="p-cd">Gạch kính ${esc(k.ma)}</div><span class="nk-bg">${k.vt} v/thùng</span></div><div class="p-mt">Kích cỡ: ${esc(k.qc)} cm</div><div class="p-pr"><div class="nk-ln"><span>Niêm yết/thùng:</span><b style="color:var(--red)">${fmt(k.gt)}</b></div><div class="nk-ln"><span>Niêm yết/viên:</span><b>${fmt(k.gv)}</b></div>${k.k1?`<div class="nk-ln" style="color:var(--green)"><span>ĐL C2 (≥50 th):</span><b>${fmt(k.k3\vert{}\vert{}k.k1)}/th</b></div>`:''}</div></div>`).join('')\vert{}\vert{}'<div style="color:var(--t2);font-size:13px">Chưa có dữ liệu gạch kính.</div>'; } function setSF(f){sf=f;['all','kc','nd'].forEach(k=>el('sf-'+k).classList.toggle('on',k===f));renderSale();} function renderSale(){ const q=(el('ssq').value\vert{}\vert{}'').trim().toLowerCase(); const ls=products.filter(p=>(sf==='all'?(p.giaKC>0\vert{}\vert{}p.giaND>0):sf==='kc'?p.giaKC>0:p.giaND>0)&&(!q\vert{}\vert{}p.ma.toLowerCase().includes(q)\vert{}\vert{}p.bm.toLowerCase().includes(q))); el('scount').textContent=`Có ${ls.length} mã đang khuyến mãi`;
+  el('kinh-list').innerHTML=kinhList.map((k,i)=>`<div class="nk-card" onclick="openNK('kinh',${i})">${k.img?`<div class="nk-img"><img src="${esc(k.img)}" loading="lazy" alt="${esc(k.ma)}"></div>`:''}<div class="nk-bd"><div class="nk-hd"><div class="p-cd">Gạch kính ${esc(k.ma)}</div><span class="nk-bg">${k.vt} v/thùng</span></div><div class="p-mt">Kích cỡ: ${esc(k.qc)} cm</div><div class="p-pr"><div class="nk-ln"><span>Niêm yết/thùng:</span><b style="color:var(--red)">${fmt(k.gt)}</b></div><div class="nk-ln"><span>Niêm yết/viên:</span><b>${fmt(k.gv)}</b></div>${k.k1?`<div class="nk-ln" style="color:var(--green)"><span>ĐL C2 (≥50 th):</span><b>${fmt(k.k3||k.k1)}/th</b></div>`:''}</div></div></div>`).join('')||'<div style="color:var(--t2);font-size:13px">Chưa có dữ liệu gạch kính.</div>';
+}
+function setSF(f){sf=f;['all','kc','nd'].forEach(k=>el('sf-'+k).classList.toggle('on',k===f));renderSale();}
+function renderSale(){
+  const q=(el('ssq').value||'').trim().toLowerCase();
+  const ls=products.filter(p=>(sf==='all'?(p.giaKC>0||p.giaND>0):sf==='kc'?p.giaKC>0:p.giaND>0)&&(!q||p.ma.toLowerCase().includes(q)||p.bm.toLowerCase().includes(q)));
+  el('scount').textContent=`Có ${ls.length} mã đang khuyến mãi`;
   el('slist').innerHTML=ls.length?ls.map(cardHTML).join(''):'<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--t2)">Không có sản phẩm KM phù hợp.</div>';
 }
 
-/* DETAIL GẠCH */
 function openDP(ma){
   curP=products.find(p=>p.ma===ma);if(!curP)return;const p=curP;
   el('dp-ma').textContent=p.ma;el('dp-sub').textContent=[p.kt,p.nh,p.bm,p.qc,p.cn].filter(Boolean).join(' · ');
@@ -409,9 +400,17 @@ function openDP(ma){
 }
 function setU(u){dpU=u;el('u-m2').classList.toggle('on',u==='m2');el('u-th').classList.toggle('on',u==='th');el('dp-ul').textContent=u==='m2'?'m²':'thùng';el('dp-q').value=u==='m2'?50:10;calcQ();}
 function stepQ(d){const i=el('dp-q');i.value=Math.max(1,(parseFloat(i.value)||0)+d*(dpU==='m2'?5:1));calcQ();}
-function tinhPhong(){const d=parseFloat(el('rm-d').value)||0,r=parseFloat(el('rm-r').value)||0;if(d<=0||r<=0)return toast('Nhập dài & rộng hợp lệ');const dt=+(d*r*1.05).toFixed(2);setU('m2');el('dp-q').value=dt;calcQ();toast(`Diện tích ${+(d*r).toFixed(2)}m² (+5% = ${dt}m²)`);} function calcQ(){if(!curP)return;const p=curP,v=parseFloat(el('dp-q').value)\vert{}\vert{}0,th=dpU==='m2'?Math.ceil(v/p.m2):Math.ceil(v),m2=+(th*p.m2).toFixed(2),dg=bestP(p),kg=p.kg>0?` · <b>${Math.round(th*p.kg).toLocaleString('vi-VN')} kg</b>`:'';el('dp-cv').innerHTML=`Quy đổi: <b>${th} thùng</b> (~ <b>${m2} m²</b>)${kg}<br>Tạm tính (${fmt(dg)}/m²): <b style="color:var(--red)">${fmt(m2*dg)}</b>`;}
-function zoomImg(){if(!curP?.img)return;el('lb-img').src=curP.img;el('lb').classList.add('open');}
-function txtGach(p,th){const m2=+(th*p.m2).toFixed(2),a=[`🧱 BÁO GIÁ GẠCH ĐỒNG TÂM`,`• Mã: ${p.ma} (${p.kt} | ${p.nh} \vert{}${p.bm})`,`• Quy cách: ${p.qc}${p.cn?' ('+p.cn+')':''}`,`• Giá niêm yết: ${fmt(p.giaM2)}/m² (${fmt(p.giaTh)}/thùng)`];if(p.giaKC>0)a.push(`🔥 KM Kích cầu: ${fmt(p.giaKC)}/m²`);if(p.giaND>0)a.push(`🏡 KM Nhà đẹp: ${fmt(p.giaND)}/m²`);if(th>0){const dg=bestP(p);a.push(`• SL: ${th} thùng (${m2} m²) → Tạm tính: ${fmt(m2*dg)}`);}return a.join('\n');} function copyGachZalo(){if(!curP)return;const v=parseFloat(el('dp-q').value)\vert{}\vert{}0,th=dpU==='m2'?Math.ceil(v/curP.m2):Math.ceil(v);navigator.clipboard.writeText(txtGach(curP,th)).then(()=>toast('Đã copy báo giá Zalo!'));} function addGach(){if(!curP)return;const p=curP,v=parseFloat(el('dp-q').value)\vert{}\vert{}1,th=Math.max(1,dpU==='m2'?Math.ceil(v/p.m2):Math.ceil(v));const idx=cart.findIndex(c=>c.type==='gach'&&c.ma===p.ma);if(idx>=0)cart[idx].qty+=th;else cart.push({type:'gach',ma:p.ma,ten:p.ma,sub:p.kt,unit:'thùng',m2:p.m2,kg:p.kg,qty:th,gia:bestP(p)});saveCart();closeModals();toast(`Đã thêm ${th} thùng ${p.ma}`);}  /* DETAIL NGÓI & GẠCH KÍNH */ function openNK(type,i){ curNkT=type; curNk=type==='ngoi'?ngoiList[i]:kinhList[i]; if(!curNk)return; if(type==='ngoi'){ const n=curNk; el('nk-ma').textContent=n.ten; el('nk-sub').textContent=`${n.pl} · ${n.qc} mm · ${n.vt} viên/thùng`;
+function tinhPhong(){const d=parseFloat(el('rm-d').value)||0,r=parseFloat(el('rm-r').value)||0;if(d<=0||r<=0)return toast('Nhập dài & rộng hợp lệ');const dt=+(d*r*1.05).toFixed(2);setU('m2');el('dp-q').value=dt;calcQ();toast(`Diện tích ${+(d*r).toFixed(2)}m² (+5% = ${dt}m²)`);}
+function calcQ(){if(!curP)return;const p=curP,v=parseFloat(el('dp-q').value)||0,th=dpU==='m2'?Math.ceil(v/p.m2):Math.ceil(v),m2=+(th*p.m2).toFixed(2),dg=bestP(p),kg=p.kg>0?` · <b>${Math.round(th*p.kg).toLocaleString('vi-VN')} kg</b>`:'';el('dp-cv').innerHTML=`Quy đổi: <b>${th} thùng</b> (~ <b>${m2} m²</b>)${kg}<br>Tạm tính (${fmt(dg)}/m²): <b style="color:var(--red)">${fmt(m2*dg)}</b>`;}
+function txtGach(p,th){const m2=+(th*p.m2).toFixed(2),a=[`🧱 BÁO GIÁ GẠCH ĐỒNG TÂM`,`• Mã: ${p.ma} (${p.kt} | ${p.nh} | ${p.bm})`,`• Quy cách: ${p.qc}${p.cn?' ('+p.cn+')':''}`,`• Giá niêm yết: ${fmt(p.giaM2)}/m² (${fmt(p.giaTh)}/thùng)`];if(p.giaKC>0)a.push(`🔥 KM Kích cầu: ${fmt(p.giaKC)}/m²`);if(p.giaND>0)a.push(`🏡 KM Nhà đẹp: ${fmt(p.giaND)}/m²`);if(th>0){const dg=bestP(p);a.push(`• SL: ${th} thùng (${m2} m²) → Tạm tính: ${fmt(m2*dg)}`);}return a.join('\n');}
+function copyGachZalo(){if(!curP)return;const v=parseFloat(el('dp-q').value)||0,th=dpU==='m2'?Math.ceil(v/curP.m2):Math.ceil(v);navigator.clipboard.writeText(txtGach(curP,th)).then(()=>toast('Đã copy báo giá Zalo!'));}
+function addGach(){if(!curP)return;const p=curP,v=parseFloat(el('dp-q').value)||1,th=Math.max(1,dpU==='m2'?Math.ceil(v/p.m2):Math.ceil(v));const idx=cart.findIndex(c=>c.type==='gach'&&c.ma===p.ma);if(idx>=0)cart[idx].qty+=th;else cart.push({type:'gach',ma:p.ma,ten:p.ma,sub:p.kt,unit:'thùng',m2:p.m2,kg:p.kg,qty:th,gia:bestP(p)});saveCart();closeModals();toast(`Đã thêm ${th} thùng ${p.ma}`);}
+
+function openNK(type,i){
+  curNkT=type; curNk=type==='ngoi'?ngoiList[i]:kinhList[i]; if(!curNk)return;
+  if(curNk.img){el('nk-iw').style.display='flex';el('nk-img').src=curNk.img;}else el('nk-iw').style.display='none';
+  if(type==='ngoi'){
+    const n=curNk; el('nk-ma').textContent=n.ten; el('nk-sub').textContent=`${n.pl} · ${n.qc} mm · ${n.vt} viên/thùng`;
     el('nk-pr').innerHTML=`<div class="s-lbl">Giá lẻ niêm yết (VAT)</div><div class="pg2"><div class="pb sale"><p>Giá / viên</p><p>${fmt(n.gv)}</p></div><div class="pb"><p>Giá / thùng</p><p>${fmt(n.gt)}</p></div></div>`
       +(n.k1?`<div class="s-lbl">Giá Đại lý C2 (&lt; 1.500 viên)</div><div class="pg2"><div class="pb"><p>Nhận kho</p><p>${fmt(n.k1)}</p></div><div class="pb"><p>Giao hàng</p><p>${fmt(n.g1)}</p></div></div><div class="s-lbl">Giá Đại lý C2 (≥ 1.500 viên)</div><div class="pg2"><div class="pb grn"><p>Nhận kho</p><p>${fmt(n.k2)}</p></div><div class="pb grn"><p>Giao hàng</p><p>${fmt(n.g2)}</p></div></div>`:'');
     el('nk-un').textContent='viên';el('nk-ul').textContent='viên';el('nk-q').value=100;
@@ -430,7 +429,8 @@ function calcNk(){
   else{const k=curNk,dg=k.gt,dl=q>=50?k.k3:(q>=21?k.k2:k.k1);el('nk-cv').innerHTML=`Số lượng: <b>${q} thùng</b> (${q*k.vt} viên)<br>Thành tiền niêm yết: <b style="color:var(--red)">${fmt(q*dg)}</b>`+(dl?`<br>Giá ĐL nhận kho: <b style="color:var(--green)">${fmt(q*dl)}</b>`:'');}
 }
 function txtNK(t,it,q){
-  if(t==='ngoi'){const a=[`🏠 BÁO GIÁ NGÓI TRÁNG MEN ĐỒNG TÂM`,`• Sản phẩm: ${it.ten} (${it.qc} mm · ${it.vt} viên/thùng)`,`• Giá niêm yết: ${fmt(it.gv)}/viên (${fmt(it.gt)}/thùng)`];if(q>0)a.push(`• SL: ${q} viên → Tạm tính: ${fmt(q*it.gv)}`);return a.join('\n');} const a=[`💎 BÁO GIÁ GẠCH KÍNH ĐỒNG TÂM`,`• Mã: Gạch kính ${it.ma} (${it.qc} cm · ${it.vt} viên/thùng)`,`• Giá niêm yết: ${fmt(it.gt)}/thùng (${fmt(it.gv)}/viên)`];if(q>0)a.push(`• SL: ${q} thùng → Tạm tính: ${fmt(q*it.gt)}`);return a.join('\n');
+  if(t==='ngoi'){const a=[`🏠 BÁO GIÁ NGÓI TRÁNG MEN ĐỒNG TÂM`,`• Sản phẩm: ${it.ten} (${it.qc} mm · ${it.vt} viên/thùng)`,`• Giá niêm yết: ${fmt(it.gv)}/viên (${fmt(it.gt)}/thùng)`];if(q>0)a.push(`• SL: ${q} viên → Tạm tính: ${fmt(q*it.gv)}`);return a.join('\n');}
+  const a=[`💎 BÁO GIÁ GẠCH KÍNH ĐỒNG TÂM`,`• Mã: Gạch kính ${it.ma} (${it.qc} cm · ${it.vt} viên/thùng)`,`• Giá niêm yết: ${fmt(it.gt)}/thùng (${fmt(it.gv)}/viên)`];if(q>0)a.push(`• SL: ${q} thùng → Tạm tính: ${fmt(q*it.gt)}`);return a.join('\n');
 }
 function copyNkZalo(){if(!curNk)return;navigator.clipboard.writeText(txtNK(curNkT,curNk,parseInt(el('nk-q').value)||0)).then(()=>toast('Đã copy báo giá Zalo!'));}
 function addNk(){
@@ -440,7 +440,6 @@ function addNk(){
   saveCart();closeModals();toast('Đã thêm vào đơn hàng!');
 }
 
-/* ZALO NHANH */
 function openZN(){el('zn-in').value='';el('zn-ls').innerHTML='';el('zn-pv').style.display='none';el('bd').classList.add('open');el('zn').classList.add('open');setTimeout(()=>el('zn-in').focus(),60);}
 function renderZN(){
   const q=el('zn-in').value.trim().toLowerCase();if(!q){el('zn-ls').innerHTML='';return;}
@@ -449,18 +448,57 @@ function renderZN(){
   ngoiList.forEach(n=>{if(n.ten.toLowerCase().includes(q)||n.pl.toLowerCase().includes(q))hits.push({t:'ngoi',lb:n.ten,sub:n.pl,pr:n.gv,obj:n});});
   kinhList.forEach(k=>{if(('gạch kính '+k.ma).toLowerCase().includes(q))hits.push({t:'kinh',lb:'Gạch kính '+k.ma,sub:k.qc+' cm',pr:k.gt,obj:k});});
   window._znHits=hits.slice(0,15);
-  el('zn-ls').innerHTML=window._znHits.map((h,i)=>`<div class="zn-i" onclick="pickZN(${i})"><div><b>${esc(h.lb)}</b><br><span style="font-size:11px;color:var(--t2)">${esc(h.sub)}</span></div><b style="color:var(--red)">${fmt(h.pr)}</b></div>`).join('')\vert{}\vert{}'<div style="padding:10px;font-size:12px;color:var(--t2)">Không tìm thấy.</div>'; } function pickZN(i){const h=window._znHits[i];if(!h)return;el('zn-tx').value=h.t==='gach'?txtGach(h.obj,0):txtNK(h.t,h.obj,0);el('zn-pv').style.display='block';} function closeModals(){el('bd').classList.remove('open');el('dp').classList.remove('open');el('nk-dp').classList.remove('open');el('zn').classList.remove('open');}  /* ĐƠN HÀNG */ function saveCart(){localStorage.setItem('dt_cart_v3',JSON.stringify(cart));updBadges();} function updBadges(){const n=cart.length;['top-bg','bn-bg','sn-bg'].forEach(id=>{const e=el(id);if(e){e.textContent=n;e.classList.toggle('show',n>0);}});} function renderDon(){ if(!cart.length){el('don-empty').style.display='block';el('don-content').style.display='none';return;} el('don-empty').style.display='none';el('don-content').style.display='block'; let tot=0,kg=0; el('don-list').innerHTML=cart.map((c,i)=>{ const slCalc=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty, tt=slCalc*c.gia; tot+=tt; if(c.kg>0)kg+=c.qty*c.kg; const lblQ=c.type==='gach'?`Số thùng (${slCalc} m²)`:`Số lượng (${c.unit})`; const lblP=c.type==='gach'?'Đơn giá (đ/m²)':`Đơn giá (đ/${c.unit})`;
+  el('zn-ls').innerHTML=window._znHits.map((h,i)=>`<div class="zn-i" onclick="pickZN(${i})"><div><b>${esc(h.lb)}</b><br><span style="font-size:11px;color:var(--t2)">${esc(h.sub)}</span></div><b style="color:var(--red)">${fmt(h.pr)}</b></div>`).join('')||'<div style="padding:10px;font-size:12px;color:var(--t2)">Không tìm thấy.</div>';
+}
+function pickZN(i){const h=window._znHits[i];if(!h)return;el('zn-tx').value=h.t==='gach'?txtGach(h.obj,0):txtNK(h.t,h.obj,0);el('zn-pv').style.display='block';}
+function closeModals(){el('bd').classList.remove('open');el('dp').classList.remove('open');el('nk-dp').classList.remove('open');el('zn').classList.remove('open');}
+
+function saveCart(){localStorage.setItem('dt_cart_v3',JSON.stringify(cart));updBadges();}
+function updBadges(){const n=cart.length;['top-bg','bn-bg','sn-bg'].forEach(id=>{const e=el(id);if(e){e.textContent=n;e.classList.toggle('show',n>0);}});}
+function renderDon(){
+  if(!cart.length){el('don-empty').style.display='block';el('don-content').style.display='none';return;}
+  el('don-empty').style.display='none';el('don-content').style.display='block';
+  let tot=0,kg=0;
+  el('don-list').innerHTML=cart.map((c,i)=>{
+    const slCalc=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty, tt=slCalc*c.gia;
+    tot+=tt; if(c.kg>0)kg+=c.qty*c.kg;
+    const lblQ=c.type==='gach'?`Số thùng (${slCalc} m²)`:`Số lượng (${c.unit})`;
+    const lblP=c.type==='gach'?'Đơn giá (đ/m²)':`Đơn giá (đ/${c.unit})`;
     return `<div class="di"><div class="di-t"><div><b>${esc(c.ten)}</b> <span style="font-size:11.5px;color:var(--t2)">(${esc(c.sub)})</span></div><button class="di-d" onclick="cart.splice(${i},1);saveCart();renderDon()">Xóa</button></div>
       <div class="di-g"><div><label style="font-size:11px;color:var(--t2)">${lblQ}</label><input type="number" min="1" class="inp" value="${c.qty}" onchange="cart[${i}].qty=Math.max(1,Math.round(+this.value||1));saveCart();renderDon()"/></div>
       <div><label style="font-size:11px;color:var(--t2)">${lblP}</label><input type="number" step="500" class="inp" value="${c.gia}" onchange="cart[${i}].gia=Math.max(0,+this.value||0);saveCart();renderDon()"/></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${c.kg>0?'⚖️ '+Math.round(c.qty*c.kg)+' kg':''}</span><span>Thành tiền: <b style="color:var(--red)">${fmt(tt)}</b></span></div></div>`; }).join(''); el('d-qty').textContent=cart.length+' mặt hàng'; el('d-kg-r').style.display=kg>0?'flex':'none'; el('d-kg').textContent=`${Math.round(kg).toLocaleString('vi-VN')} kg (~ ${(kg/1000).toFixed(2)} tấn)`; el('d-tot').textContent=fmt(tot); } function clearDon(){if(confirm('Xóa toàn bộ đơn hàng?')){cart=[];saveCart();renderDon();}} function copyDonZalo(){ const ten=el('d-ten').value.trim(),sdt=el('d-sdt').value.trim(),dc=el('d-dc').value.trim(),nt=el('d-note').value.trim(); const a=['📋 BẢNG BÁO GIÁ ĐỒNG TÂM (Đã gồm VAT)']; if(ten)a.push(`Khách hàng: ${ten}${sdt?' - '+sdt:''}`);if(dc)a.push(`Địa chỉ: ${dc}`);a.push('--------------------------------');
+      <div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${c.kg>0?'⚖️ '+Math.round(c.qty*c.kg)+' kg':''}</span><span>Thành tiền: <b style="color:var(--red)">${fmt(tt)}</b></span></div></div>`;
+  }).join('');
+  el('d-qty').textContent=cart.length+' mặt hàng';
+  el('d-kg-r').style.display=kg>0?'flex':'none';
+  el('d-kg').textContent=`${Math.round(kg).toLocaleString('vi-VN')} kg (~ ${(kg/1000).toFixed(2)} tấn)`;
+  el('d-tot').textContent=fmt(tot);
+}
+function clearDon(){if(confirm('Xóa toàn bộ đơn hàng?')){cart=[];saveCart();renderDon();}}
+function copyDonZalo(){
+  const ten=el('d-ten').value.trim(),sdt=el('d-sdt').value.trim(),dc=el('d-dc').value.trim(),nt=el('d-note').value.trim();
+  const a=['📋 BẢNG BÁO GIÁ ĐỒNG TÂM (Đã gồm VAT)'];
+  if(ten)a.push(`Khách hàng: ${ten}${sdt?' - '+sdt:''}`);if(dc)a.push(`Địa chỉ: ${dc}`);a.push('--------------------------------');
   let tot=0,kg=0;
-  cart.forEach((c,i)=>{const sl=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty,tt=sl*c.gia;tot+=tt;kg+=c.qty*(c.kg||0);const u=c.type==='gach'?`${c.qty} thùng (${sl} m²) × ${fmt(c.gia)}/m²`:`${c.qty} ${c.unit} ×${fmt(c.gia)}/${c.unit}`;a.push(`${i+1}. ${c.ten} (${c.sub})\n   • ${u} =${fmt(tt)}`);});
-  a.push('--------------------------------');if(kg>0)a.push(`⚖️ Khối lượng gạch ước tính: ${Math.round(kg).toLocaleString('vi-VN')} kg`); a.push(`💰 TỔNG CỘNG: ${fmt(tot)}`);if(nt)a.push(`📝 Ghi chú: ${nt}`);
+  cart.forEach((c,i)=>{const sl=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty,tt=sl*c.gia;tot+=tt;kg+=c.qty*(c.kg||0);const u=c.type==='gach'?`${c.qty} thùng (${sl} m²) × ${fmt(c.gia)}/m²`:`${c.qty} ${c.unit} × ${fmt(c.gia)}/${c.unit}`;a.push(`${i+1}. ${c.ten} (${c.sub})\n   • ${u} = ${fmt(tt)}`);});
+  a.push('--------------------------------');if(kg>0)a.push(`⚖️ Khối lượng gạch ước tính: ${Math.round(kg).toLocaleString('vi-VN')} kg`);
+  a.push(`💰 TỔNG CỘNG: ${fmt(tot)}`);if(nt)a.push(`📝 Ghi chú: ${nt}`);
   navigator.clipboard.writeText(a.join('\n')).then(()=>toast('Đã copy bảng báo giá gửi Zalo!'));
 }
 function inPDF(){
   const ten=el('d-ten').value.trim()||'Quý khách hàng',sdt=el('d-sdt').value.trim(),dc=el('d-dc').value.trim(),nt=el('d-note').value.trim();
   let tot=0,tr='';
-  cart.forEach((c,i)=>{const sl=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty,tt=sl*c.gia;tot+=tt;const u=c.type==='gach'?`${c.qty} thùng (${sl} m²)`:`${c.qty}${c.unit}`;tr+=`<tr><td>${i+1}</td><td><b>${esc(c.ten)}</b><br><small>${esc(c.sub)}</small></td><td>${u}</td><td>${fmt(c.gia)}</td><td><b>${fmt(tt)}</b></td></tr>`;});
-  el('print-area').innerHTML=`<h2 style="color:#C0
+  cart.forEach((c,i)=>{const sl=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty,tt=sl*c.gia;tot+=tt;const u=c.type==='gach'?`${c.qty} thùng (${sl} m²)`:`${c.qty} ${c.unit}`;tr+=`<tr><td>${i+1}</td><td><b>${esc(c.ten)}</b><br><small>${esc(c.sub)}</small></td><td>${u}</td><td>${fmt(c.gia)}</td><td><b>${fmt(tt)}</b></td></tr>`;});
+  el('print-area').innerHTML=`<h2 style="color:#C0232A;margin-bottom:4px">BẢNG BÁO GIÁ ĐỒNG TÂM</h2><p>Ngày lập: ${new Date().toLocaleDateString('vi-VN')}</p><p><b>Khách hàng:</b> ${esc(ten)}${sdt?' | <b>SĐT:</b> '+esc(sdt):''}</p>${dc?`<p><b>Địa chỉ:</b> ${esc(dc)}</p>`:''}<table><thead><tr><th>STT</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${tr}</tbody><tfoot><tr><td colspan="4" style="text-align:right"><b>TỔNG CỘNG (Đã gồm VAT):</b></td><td><b style="color:#C0232A">${fmt(tot)}</b></td></tr></tfoot></table>${nt?`<p style="margin-top:10px"><b>Ghi chú:</b> ${esc(nt)}</p>`:''}`;
+  window.print();
+}
+function xuatCSV(){
+  const rows=[['STT','San_Pham','Quy_Cach','So_Luong','Don_Vi','Don_Gia','Thanh_Tien']];
+  cart.forEach((c,i)=>{const sl=c.type==='gach'?+(c.qty*c.m2).toFixed(2):c.qty;rows.push([i+1,c.ten,c.sub,sl,c.type==='gach'?'m2':c.unit,c.gia,Math.round(sl*c.gia)]);});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download=`Bao_Gia_Dong_Tam_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+loadAll();
+</script>
+</body>
+</html>
