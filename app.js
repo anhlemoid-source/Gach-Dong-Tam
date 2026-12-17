@@ -1,6 +1,6 @@
 const LH='https://lh3.googleusercontent.com/d/';
 const CSV_SP='https://docs.google.com/spreadsheets/d/e/2PACX-1vRcb_JLFW9N1iNa_TNLNL3SF06MgEXwKxgMglYMzlxHzEmChDocR97lA57PupRzUdMvH64nac-pkMjO/pub?gid=0&single=true&output=csv';
-const API_URL='https://script.google.com/macros/s/AKfycbxx_Q1ezxgPuZFYHMbILVvx4TOErfJs8OUCVZsgaaBiXwbcGsC_5sb0ewKV1XEpv0bF/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwpwJGYPM6i4UimJ_Ne8GBHl9nCL3bmHohJDlVc2q9a3z5ugecAQaiUBXrOHXoJdQdW/exec';
 
 let products=[], ngoiList=[], kinhList=[], cart=[], gioAnh=[];
 try{cart=JSON.parse(localStorage.getItem('dt_cart_v3')||'[]');}catch(e){}
@@ -33,7 +33,7 @@ function mapNgoi(list){return (list||[]).filter(r=>r.Ten_SP).map(r=>{const ma=r.
 function mapKinh(list){return (list||[]).filter(r=>r.Ma_Hang).map(r=>({ma:r.Ma_Hang,qc:r.Quy_Cach_cm||'',vt:num(r.Vien_Moi_Thung)||16,gt:num(r.Gia_Le_Thung_VAT),gv:num(r.Gia_Le_Vien_VAT),k1:num(r.DL_Kho_Duoi_20),k2:num(r.DL_Kho_21_49),k3:num(r.DL_Kho_Tu_50),g1:num(r.DL_Giao_Duoi_20),g2:num(r.DL_Giao_21_49),g3:num(r.DL_Giao_Tu_50),img:fullImg(r.Link_Anh||'')}));}
 function csvToObjs(txt){const rows=parseCSV(txt);if(rows.length<2)return [];const h=rows[0].map(x=>x.trim());return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>{if(k)o[k]=(r[i]||'').trim();});return o;});}
 
-function syncStatus(tag){el('sync-status').textContent=`v7 · ${products.length} gạch · ${ngoiList.length} ngói · ${kinhList.length} kính${tag||''}`;}
+function syncStatus(tag){el('sync-status').textContent=`v7.1 · ${products.length} gạch · ${ngoiList.length} ngói · ${kinhList.length} kính${tag||''}`;}
 function refreshUI(){refreshGioAnhData();tabDirty={danhmuc:true,tra:true,ngoi:true,kinh:true,sale:true,don:true};renderActiveTab();updBadges();updGaFab();}
 function renderActiveTab(){
   if(!tabDirty[curTab])return;
@@ -51,7 +51,7 @@ function markProductTabsDirty(){tabDirty.tra=tabDirty.ngoi=tabDirty.kinh=tabDirt
 function bootInstant(){
   let usedCache=false;
   try{
-    const raw=localStorage.getItem('dt_cache_v7');
+    const raw=localStorage.getItem('dt_cache_v71');
     if(raw){const c=JSON.parse(raw);if(c&&c.p&&c.p.length){products=c.p;ngoiList=c.n||[];kinhList=c.k||[];usedCache=true;}}
   }catch(e){}
   if(!usedCache && window.DT_SNAP) loadFromSnap(window.DT_SNAP);
@@ -84,7 +84,7 @@ function applyApiPayload(data, manual){
   if(sp.length)products=sp;
   if(ng.length)ngoiList=ng;
   if(kn.length)kinhList=kn;
-  try{localStorage.setItem('dt_cache_v7',JSON.stringify({p:products,n:ngoiList,k:kinhList}));}catch(e){}
+  try{localStorage.setItem('dt_cache_v71',JSON.stringify({p:products,n:ngoiList,k:kinhList}));}catch(e){}
   refreshUI(); syncStatus(' · ✓');
   if(manual) toast('Đã cập nhật giá mới nhất!');
 }
@@ -113,7 +113,7 @@ async function syncRemote(manual){
       const sp=mapSanPham(csvToObjs(await r2.text()));
       if(sp.length){
         products=sp;
-        try{localStorage.setItem('dt_cache_v7',JSON.stringify({p:products,n:ngoiList,k:kinhList}));}catch(e){}
+        try{localStorage.setItem('dt_cache_v71',JSON.stringify({p:products,n:ngoiList,k:kinhList}));}catch(e){}
         refreshUI(); syncStatus(' · ✓');
         if(manual) toast('Đã cập nhật bảng gạch từ Google Sheets!');
         return;
@@ -131,7 +131,7 @@ function ensureExportLib(){
   if(!_expReady){
     _expReady=new Promise((resolve,reject)=>{
       const sc=document.createElement('script');
-      sc.src='export.js?v=7';
+      sc.src='export.js?v=71';
       sc.onload=()=>resolve(window.DT_EXPORT);
       sc.onerror=()=>{_expReady=null;reject(new Error('load_export_err'));};
       document.head.appendChild(sc);
