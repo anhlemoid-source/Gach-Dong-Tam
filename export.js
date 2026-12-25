@@ -1,111 +1,332 @@
-window.DT_EXPORT=(function(){
-  function loadImageForCanvas(rawUrl,targetW){
-    if(!rawUrl)return Promise.resolve(null);
-    const tryLoad=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=src;});
-    const direct=lhUrl(rawUrl,targetW), proxied='https://wsrv.nl/?url='+encodeURIComponent(direct)+'&w='+targetW+'&output=jpg&q=92';
-    return tryLoad(direct).catch(()=>tryLoad(proxied)).catch(()=>null);
-  }
-  function drawRoundedRect(ctx,x,y,w,h,r){
-    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-  }
-  async function generateCardFile(item,opts){
-    const qMap={fast:{w:1080,q:.86},std:{w:1800,q:.92},orig:{w:2400,q:.95}}, cfg=qMap[opts.quality]||qMap.std;
-    const W=cfg.w, s=W/1200, img=await loadImageForCanvas(item.img,W);
-    if(opts.noPrice){
-      if(!img)return null;
-      const cw=Math.min(W,img.naturalWidth||W), ch=Math.round(cw*(img.naturalHeight/img.naturalWidth));
-      const c=document.createElement('canvas');c.width=cw;c.height=ch;
-      const ctx=c.getContext('2d');ctx.fillStyle='#FFF';ctx.fillRect(0,0,cw,ch);ctx.drawImage(img,0,0,cw,ch);
-      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',cfg.q));
-      return new File([blob],item.code.replace(/[^\w-]/g,'_')+'_goc.jpg',{type:'image/jpeg'});
+// ============================================================================
+// ĐỒNG TÂM ATELIER v8.1 — MODULE XUẤT HÌNH ẢNH BÁO GIÁ SANG TRỌNG (export.js)
+// Phong cách: Tối giản sang trọng (Alabaster #FAF8F4 · Burgundy #8E1B22 · Gold #C5A265)
+// Cập nhật v8.1:
+//  - Hiển thị huy hiệu Số Face (So_Face) màu vàng Champagne trên ảnh & dòng quy cách
+//  - Bổ sung cơ chế dự phòng tải ảnh chống lỗi CORS khi xuất Canvas
+// ============================================================================
+
+const DT_EXPORT = (() => {
+  let readyFiles = [];
+  let readyUrls = [];
+
+  function lhUrl(u, sz) {
+    if (!u) return '';
+    if (u.includes('lh3.googleusercontent.com/d/')) {
+      return u.split('=')[0] + '=w' + sz;
     }
-    let imgH=Math.round(W*0.85);
-    if(img&&img.naturalWidth>0)imgH=Math.round(W*Math.max(0.58,Math.min(1.32,img.naturalHeight/img.naturalWidth)));
-    const primaryPriceVal=item.type==='gach'?fmt(item.giaM2):item.type==='ngoi'?fmt(item.gv):fmt(item.gt);
-    const primaryUnit=item.type==='gach'?'/m²':item.type==='ngoi'?'/viên':'/thùng';
-    const pills=getExportPills(item,opts.mode), px=Math.round(46*s), maxRowW=W-px*2, gapX=Math.round(14*s);
-    const mCtx=document.createElement('canvas').getContext('2d'), pillRows=[];let curRow=[],curW=0;
-    pills.forEach(p=>{
-      mCtx.font='600 '+Math.round(22*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';const tw1=mCtx.measureText(p.lb+'  ').width;
-      mCtx.font='800 '+Math.round(26*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';const tw2=mCtx.measureText(p.val).width;
-      const bw=tw1+tw2+Math.round(34*s);
-      if(curRow.length&&curW+gapX+bw>maxRowW){pillRows.push(curRow);curRow=[];curW=0;}
-      curRow.push({...p,tw1,bw});curW+=(curRow.length>1?gapX:0)+bw;
+    return u;
+  }
+
+  function tryLoadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Load failed'));
+      img.src = src;
     });
-    if(curRow.length)pillRows.push(curRow);
-    const footH=Math.round((234+pillRows.length*58)*s), c=document.createElement('canvas');c.width=W;c.height=imgH+footH;
-    const ctx=c.getContext('2d');
-    ctx.fillStyle='#F8FAFC';ctx.fillRect(0,0,W,imgH);
-    if(img){
-      const ir=img.naturalWidth/img.naturalHeight, tr=W/imgH;let dw=W,dh=imgH,dx=0,dy=0;
-      if(ir>tr){dh=Math.round(W/ir);dy=Math.round((imgH-dh)/2);}else{dw=Math.round(imgH*ir);dx=Math.round((W-dw)/2);}
-      ctx.drawImage(img,dx,dy,dw,dh);
-    }else{
-      ctx.fillStyle='#F1F5F9';ctx.fillRect(0,0,W,imgH);ctx.fillStyle='#94A3B8';ctx.font='600 '+Math.round(30*s)+'px -apple-system,sans-serif';
-      ctx.textAlign='center';ctx.fillText('ĐỒNG TÂM · CHƯA CẬP NHẬT HÌNH ẢNH',W/2,imgH/2);ctx.textAlign='left';
+  }
+
+  function loadImg(rawUrl, targetW) {
+    if (!rawUrl) return Promise.reject(new Error('Không có link ảnh'));
+    const direct = lhUrl(rawUrl, targetW);
+    const sep = direct.includes('?') ? '&' : '?';
+    const proxied = `https://wsrv.nl/?url=${encodeURIComponent(direct)}&w=${targetW}&output=jpg&q=92`;
+    return tryLoadImage(direct + sep + 'dtv=81')
+      .catch(() => tryLoadImage(proxied));
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fmtMoney(n) {
+    return n > 0 ? Math.round(n).toLocaleString('vi-VN') + ' ₫' : 'Liên hệ';
+  }
+
+  function buildPricePills(item, mode) {
+    const pills = [];
+    if (item.type === 'gach') {
+      const p = item.raw;
+      if (mode === 'le') {
+        pills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(p.giaM2), tone: 'brand' });
+        if (p.giaTh > 0) pills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(p.giaTh), tone: 'neutral' });
+      } else {
+        if (p.giaTaiKho > 0) pills.push({ label: 'NHẬN TẠI KHO / M²', val: fmtMoney(p.giaTaiKho), tone: 'brand' });
+        if (p.giaDiGiao > 0) pills.push({ label: 'ĐI GIAO / M²', val: fmtMoney(p.giaDiGiao), tone: 'green' });
+        if (!pills.length && p.giaKM > 0) pills.push({ label: 'GIÁ KHUYẾN MÃI / M²', val: fmtMoney(p.giaKM), tone: 'brand' });
+        if (p.giaM2 > 0) pills.push({ label: 'NIÊM YẾT / M²', val: fmtMoney(p.giaM2), tone: 'neutral' });
+      }
+    } else if (item.type === 'ngoi') {
+      const n = item.raw;
+      if (mode === 'le') {
+        pills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(n.gv), tone: 'brand' });
+        if (n.gt > 0) pills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(n.gt), tone: 'neutral' });
+      } else {
+        if (n.giaTaiKho > 0) pills.push({ label: 'ĐẠI LÝ NHẬN KHO', val: fmtMoney(n.giaTaiKho), tone: 'brand' });
+        if (n.giaDiGiao > 0) pills.push({ label: 'ĐẠI LÝ ĐI GIAO', val: fmtMoney(n.giaDiGiao), tone: 'green' });
+        if (!pills.length) pills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(n.gv), tone: 'brand' });
+      }
+    } else {
+      const k = item.raw;
+      if (mode === 'le') {
+        pills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(k.gt), tone: 'brand' });
+        if (k.gv > 0) pills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(k.gv), tone: 'neutral' });
+      } else {
+        if (k.giaTaiKho > 0) pills.push({ label: 'ĐẠI LÝ NHẬN KHO', val: fmtMoney(k.giaTaiKho), tone: 'brand' });
+        if (k.giaDiGiao > 0) pills.push({ label: 'ĐẠI LÝ ĐI GIAO', val: fmtMoney(k.giaDiGiao), tone: 'green' });
+        if (!pills.length) pills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(k.gt), tone: 'brand' });
+      }
     }
-    const grad=ctx.createLinearGradient(0,imgH,0,imgH+footH);grad.addColorStop(0,'#FFF');grad.addColorStop(1,'#F6F5F2');
-    ctx.fillStyle=grad;ctx.fillRect(0,imgH,W,footH);
-    ctx.fillStyle='#9E1B22';ctx.fillRect(0,imgH,W,Math.round(5*s));
-    ctx.fillStyle='#D6B98C';ctx.fillRect(0,imgH+Math.round(5*s),W,Math.round(2*s));
-    let y=imgH+Math.round(62*s);
-    ctx.fillStyle='#0F172A';ctx.font='800 '+Math.round(42*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(item.code,px,y);
-    const codeW=ctx.measureText(item.code).width;
-    if(item.size){
-      ctx.font='700 '+Math.round(22*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';
-      const szW=ctx.measureText(item.size).width+Math.round(28*s), pillX=px+codeW+Math.round(16*s);
-      if(pillX+szW<W-Math.round(230*s)){drawRoundedRect(ctx,pillX,y-Math.round(28*s),szW,Math.round(38*s),Math.round(10*s));ctx.fillStyle='#EEF2F6';ctx.fill();ctx.fillStyle='#334155';ctx.fillText(item.size,pillX+Math.round(14*s),y-Math.round(2*s));}
+    return pills.slice(0, 3);
+  }
+
+  async function renderCardBlob(item, opts) {
+    const targetW = opts.quality === 'raw' ? 2200 : (opts.quality === 'fast' ? 1080 : 1680);
+    const img = await loadImg(item.img, targetW);
+
+    // Chế độ ảnh gốc sạch (không in giá)
+    if (opts.noPrice) {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, targetW / img.naturalWidth);
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+      return { blob, name: item.code + '_goc.jpg' };
     }
-    ctx.textAlign='right';ctx.fillStyle='#9E1B22';ctx.font='italic 900 '+Math.round(28*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText('DONGTAM',W-px,y-Math.round(6*s));
-    ctx.fillStyle='#94A3B8';ctx.font='italic 500 '+Math.round(15*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText('Vì cuộc sống tươi đẹp',W-px,y+Math.round(16*s));ctx.textAlign='left';
-    y+=Math.round(58*s);
-    ctx.fillStyle='#64748B';ctx.font='500 '+Math.round(26*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText('Giá niêm yết',px,y);
-    const lblW=ctx.measureText('Giá niêm yết').width, hasDlOrKm=opts.mode==='dl'&&pills.some(p=>p.lb!=='Giá thùng');
-    ctx.fillStyle=hasDlOrKm?'#334155':'#9E1B22';ctx.font='800 '+Math.round(38*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(primaryPriceVal,px+lblW+Math.round(16*s),y);
-    const valW=ctx.measureText(primaryPriceVal).width;
-    ctx.fillStyle='#64748B';ctx.font='600 '+Math.round(23*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(primaryUnit+' (đã gồm VAT)',px+lblW+valW+Math.round(18*s),y);
-    pillRows.forEach(row=>{
-      y+=Math.round(58*s);let cx=px;const bh=Math.round(44*s);
-      row.forEach(p=>{
-        drawRoundedRect(ctx,cx,y-Math.round(32*s),p.bw,bh,Math.round(10*s));ctx.fillStyle=p.bg;ctx.fill();ctx.strokeStyle=p.bd;ctx.lineWidth=Math.max(1,1.5*s);ctx.stroke();
-        ctx.fillStyle='#475569';ctx.font='600 '+Math.round(22*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(p.lb,cx+Math.round(16*s),y-Math.round(2*s));
-        ctx.fillStyle=p.fg;ctx.font='800 '+Math.round(26*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(p.val,cx+Math.round(16*s)+p.tw1,y-Math.round(1*s));
-        cx+=p.bw+gapX;
+
+    // Chế độ thẻ báo giá Atelier sang trọng
+    const W = targetW;
+    const imgRatio = img.naturalHeight / Math.max(1, img.naturalWidth);
+    const imgH = Math.round(Math.min(W * 1.08, Math.max(W * 0.72, W * imgRatio)));
+    const s = W / 1080;
+    const footH = Math.round(355 * s);
+    const H = imgH + footH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Nền tổng thể trắng kem Alabaster
+    ctx.fillStyle = '#FAF8F4';
+    ctx.fillRect(0, 0, W, H);
+
+    // Vẽ ảnh sản phẩm phủ kín phần trên (object-fit cover)
+    const srcRatio = img.naturalWidth / img.naturalHeight;
+    const dstRatio = W / imgH;
+    let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+    if (srcRatio > dstRatio) {
+      sw = img.naturalHeight * dstRatio;
+      sx = (img.naturalWidth - sw) / 2;
+    } else {
+      sh = img.naturalWidth / dstRatio;
+      sy = (img.naturalHeight - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, imgH);
+
+    // Huy hiệu Kích thước & Số Face ở góc trên trái ảnh
+    let badgeX = Math.round(28 * s);
+    const badgeY = Math.round(28 * s);
+    const badgeH = Math.round(46 * s);
+    const badgeR = Math.round(10 * s);
+
+    if (item.size) {
+      const tagTxt = item.size.toUpperCase();
+      ctx.font = `600 ${Math.round(22 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+      const tw = ctx.measureText(tagTxt).width + Math.round(36 * s);
+      ctx.fillStyle = 'rgba(23, 22, 21, 0.78)';
+      roundRect(ctx, badgeX, badgeY, tw, badgeH, badgeR);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagTxt, badgeX + Math.round(18 * s), badgeY + badgeH / 2);
+      badgeX += tw + Math.round(12 * s);
+    }
+
+    if (item.faceLabel) {
+      const faceTxt = item.faceLabel.toUpperCase();
+      ctx.font = `700 ${Math.round(21 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+      const fw = ctx.measureText(faceTxt).width + Math.round(36 * s);
+      ctx.fillStyle = 'rgba(197, 162, 101, 0.94)';
+      roundRect(ctx, badgeX, badgeY, fw, badgeH, badgeR);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = Math.max(1, Math.round(1.2 * s));
+      ctx.stroke();
+      ctx.fillStyle = '#171615';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(faceTxt, badgeX + Math.round(18 * s), badgeY + badgeH / 2);
+    }
+
+    // Đường chỉ đỏ rượu vang & vàng Champagne phân tách chân ảnh
+    ctx.fillStyle = '#8E1B22';
+    ctx.fillRect(0, imgH, W, Math.round(5 * s));
+    ctx.fillStyle = '#C5A265';
+    ctx.fillRect(0, imgH + Math.round(5 * s), W, Math.round(2 * s));
+
+    const padX = Math.round(42 * s);
+    let y = imgH + Math.round(36 * s);
+
+    // Nhãn thương hiệu nhỏ + Tên mã gạch (+ thẻ Face tinh gọn bên phải nếu có)
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#C5A265';
+    ctx.font = `700 ${Math.round(17 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+    ctx.fillText('ĐỒNG TÂM · BÁO GIÁ SẢN PHẨM (ĐÃ GỒM VAT)', padX, y);
+
+    y += Math.round(30 * s);
+    ctx.fillStyle = '#171615';
+    ctx.font = `700 ${Math.round(40 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+    const codeMaxW = item.faceLabel ? (W - padX * 2 - Math.round(175 * s)) : (W - padX * 2);
+    ctx.fillText(item.code, padX, y, codeMaxW);
+
+    if (item.faceLabel) {
+      const fTag = item.faceLabel;
+      ctx.font = `700 ${Math.round(20 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+      const ftw = ctx.measureText(fTag).width + Math.round(30 * s);
+      const fth = Math.round(38 * s);
+      const fx = W - padX - ftw;
+      const fy = y + Math.round(4 * s);
+      ctx.fillStyle = '#FBF7EE';
+      ctx.strokeStyle = '#C5A265';
+      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
+      roundRect(ctx, fx, fy, ftw, fth, Math.round(999 * s));
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7A5B22';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fTag, fx + Math.round(15 * s), fy + fth / 2);
+      ctx.textBaseline = 'top';
+    }
+
+    y += Math.round(52 * s);
+    ctx.fillStyle = '#6B675F';
+    ctx.font = `400 ${Math.round(22 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+    ctx.fillText(item.specLine || '', padX, y, W - padX * 2);
+
+    // Các thẻ giá sang trọng
+    y += Math.round(44 * s);
+    const pills = buildPricePills(item, opts.mode);
+    const gap = Math.round(16 * s);
+    const pillW = Math.floor((W - padX * 2 - gap * (pills.length - 1)) / Math.max(1, pills.length));
+    const pillH = Math.round(92 * s);
+
+    pills.forEach((pl, idx) => {
+      const px = padX + idx * (pillW + gap);
+      if (pl.tone === 'brand') {
+        ctx.fillStyle = '#FAF1F1';
+        ctx.strokeStyle = '#DFB6B9';
+      } else if (pl.tone === 'green') {
+        ctx.fillStyle = '#EEF7F2';
+        ctx.strokeStyle = '#B8DEC9';
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E5E0D6';
+      }
+      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
+      roundRect(ctx, px, y, pillW, pillH, Math.round(12 * s));
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#6B675F';
+      ctx.font = `600 ${Math.round(16 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+      ctx.fillText(pl.label, px + Math.round(18 * s), y + Math.round(16 * s), pillW - Math.round(36 * s));
+
+      ctx.fillStyle = pl.tone === 'brand' ? '#8E1B22' : (pl.tone === 'green' ? '#1B6B46' : '#171615');
+      ctx.font = `700 ${Math.round(30 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+      ctx.fillText(pl.val, px + Math.round(18 * s), y + Math.round(44 * s), pillW - Math.round(36 * s));
+    });
+
+    // Dải chữ ký tư vấn viên chân cùng
+    const footLineY = H - Math.round(58 * s);
+    ctx.strokeStyle = '#E5E0D6';
+    ctx.lineWidth = Math.max(1, Math.round(1 * s));
+    ctx.beginPath();
+    ctx.moveTo(padX, footLineY);
+    ctx.lineTo(W - padX, footLineY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#5C5850';
+    ctx.font = `500 ${Math.round(20 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+    ctx.textBaseline = 'middle';
+    const sigText = opts.signature ? opts.signature : 'Đồng Tâm Atelier Sales Suite';
+    ctx.fillText(sigText, padX, footLineY + Math.round(29 * s), W - padX * 2 - Math.round(180 * s));
+
+    const dateStr = new Date().toLocaleDateString('vi-VN');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#8E897F';
+    ctx.font = `500 ${Math.round(18 * s)}px "Be Vietnam Pro", Arial, sans-serif`;
+    ctx.fillText(dateStr, W - padX, footLineY + Math.round(29 * s));
+    ctx.textAlign = 'left';
+
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+    return { blob, name: item.code + (opts.mode === 'dl' ? '_DL' : '_NY') + '.jpg' };
+  }
+
+  function clearReady() {
+    readyUrls.forEach(u => URL.revokeObjectURL(u));
+    readyUrls = [];
+    readyFiles = [];
+  }
+
+  async function run(items, opts, onAuditLog) {
+    clearReady();
+    const valid = items.filter(it => it && it.img);
+    if (!valid.length) {
+      throw new Error('Các mẫu đã chọn chưa có hình ảnh để xuất.');
+    }
+
+    const out = [];
+    for (let i = 0; i < valid.length; i++) {
+      try {
+        const res = await renderCardBlob(valid[i], opts);
+        const file = new File([res.blob], res.name, { type: 'image/jpeg' });
+        const url = URL.createObjectURL(res.blob);
+        readyFiles.push(file);
+        readyUrls.push(url);
+        out.push({ item: valid[i], file, url, name: res.name });
+      } catch (e) {
+        console.warn('Bỏ qua ảnh lỗi:', valid[i].code, e);
+      }
+    }
+
+    if (!out.length) {
+      throw new Error('Không tải được ảnh từ máy chủ Google Drive. Hãy thử lại sau giây lát.');
+    }
+
+    // Ghi nhận nhật ký & gửi Email cảnh báo về quản trị ngay khi xuất thành công
+    if (typeof onAuditLog === 'function') {
+      const logItems = out.map(x => {
+        const pills = opts.noPrice ? [] : buildPricePills(x.item, opts.mode);
+        return {
+          code: x.item.code,
+          size: [x.item.size, x.item.faceLabel].filter(Boolean).join(' · '),
+          priceText: opts.noPrice ? 'Ảnh gốc không giá' : pills.map(p => p.label + ': ' + p.val).join(' · ')
+        };
       });
-    });
-    const sepY=imgH+footH-Math.round(62*s);ctx.strokeStyle='#E5E7EB';ctx.lineWidth=Math.max(1,1.5*s);ctx.beginPath();ctx.moveTo(px,sepY);ctx.lineTo(W-px,sepY);ctx.stroke();
-    const botY=imgH+footH-Math.round(24*s);ctx.fillStyle='#64748B';ctx.font='500 '+Math.round(21*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';
-    let specTxt=item.spec||'';const maxSpecW=W*0.56;while(specTxt.length>10&&ctx.measureText(specTxt).width>maxSpecW)specTxt=specTxt.slice(0,-4)+'...';ctx.fillText(specTxt,px,botY);
-    const sig=(opts.sig||'').trim();
-    if(sig){ctx.textAlign='right';ctx.fillStyle='#334155';ctx.font='600 '+Math.round(21*s)+'px -apple-system,"Segoe UI",Roboto,sans-serif';ctx.fillText(sig,W-px,botY);const sigW=ctx.measureText(sig).width;ctx.fillStyle='#C59B5F';ctx.fillText('✦ ',W-px-sigW-Math.round(4*s),botY);ctx.textAlign='left';}
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',cfg.q));
-    return new File([blob],item.code.replace(/[^\w-]/g,'_')+'_DongTam.jpg',{type:'image/jpeg'});
-  }
-  async function runExport(items,noPrice,previewOnly){
-    closeModals();readyUrls.forEach(u=>URL.revokeObjectURL(u));readyFiles=[];readyUrls=[];
-    el('pv-grid').innerHTML='';el('pv-foot').style.display='none';el('pv-loading').style.display='block';
-    el('pv-title').textContent='🎨 Đang tạo ảnh báo giá...';el('pv-sub').textContent='Đang xử lý '+items.length+' mẫu ('+(gaMode==='le'?'Khách lẻ':'Đại lý / KM')+')';
-    el('bd').classList.add('open');el('pv-modal').classList.add('open');
-    const opts={mode:gaMode,quality:gaQual,noPrice,sig:consultantSig};
-    for(let i=0;i<items.length;i++){
-      el('pv-prog').textContent='Đang tạo ảnh '+(i+1)+' / '+items.length+': '+items[i].code;
-      const file=await generateCardFile(items[i],opts);
-      if(file){readyFiles.push(file);readyUrls.push(URL.createObjectURL(file));}
+      onAuditLog({
+        actionType: opts.noPrice ? 'Xuất ảnh gốc (không giá)' : 'Xuất ảnh báo giá',
+        priceMode: opts.noPrice ? 'Không in giá' : (opts.mode === 'dl' ? 'Đại lý / KM' : 'Khách lẻ (Niêm yết)'),
+        quality: opts.quality === 'raw' ? 'Siêu nét 2400px' : (opts.quality === 'fast' ? 'Nhanh 1080px' : 'Chuẩn 1800px'),
+        signature: opts.signature || '',
+        items: logItems
+      });
     }
-    el('pv-loading').style.display='none';
-    if(!readyFiles.length){el('pv-title').textContent='Không có ảnh để xuất';el('pv-sub').textContent='Các mẫu đã chọn hiện chưa có hình ảnh công khai.';return;}
-    const totalMB=(readyFiles.reduce((a,f)=>a+f.size,0)/1048576).toFixed(2);
-    el('pv-title').textContent='✨ Đã tạo '+readyFiles.length+' hình ảnh ('+totalMB+' MB)';
-    el('pv-sub').textContent='Bấm "Mở chia sẻ Zalo / AirDrop" hoặc lưu từng ảnh bên dưới';
-    el('pv-grid').innerHTML=readyUrls.map((u,i)=>`<div class="pv-card"><img src="${u}" onclick="zoomSrc('${u}')" alt=""><div class="pv-act"><button onclick="copyOneImg(${i})">📋 Copy ảnh</button><button onclick="downloadOne(${i})">⬇️ Lưu ảnh</button></div></div>`).join('');
-    el('pv-foot').style.display='flex';
-    const canShareFiles=!!(navigator.canShare&&navigator.canShare({files:readyFiles}));
-    el('pv-btn-native').style.display=canShareFiles?'inline-flex':'none';
-    if(!previewOnly&&canShareFiles){try{await navigator.share({files:readyFiles,title:'Báo giá Đồng Tâm'});}catch(e){}}
+
+    return out;
   }
-  async function triggerNativeShare(){if(!readyFiles.length)return;try{await navigator.share({files:readyFiles,title:'Báo giá Đồng Tâm'});}catch(e){if(e.name!=='AbortError')toast('Thiết bị không hỗ trợ chia sẻ trực tiếp, hãy bấm Lưu ảnh.');}}
-  async function copyOneImg(i){try{const img=new Image();img.src=readyUrls[i];await new Promise(r=>img.onload=r);const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Đã copy ảnh! Vào Zalo bấm Dán.');}catch(e){toast('Trình duyệt chặn copy ảnh, hãy bấm Lưu ảnh.');}}
-  function downloadOne(i){const a=document.createElement('a');a.href=readyUrls[i];a.download=readyFiles[i].name;a.click();}
-  function downloadAllReady(){readyFiles.forEach((_,i)=>setTimeout(()=>downloadOne(i),i*220));toast('Đang tải '+readyFiles.length+' hình ảnh...');}
-  return {runExport,triggerNativeShare,copyOneImg,downloadOne,downloadAllReady};
+
+  function getReadyFiles() { return readyFiles; }
+  function getReadyUrls() { return readyUrls; }
+
+  return { run, getReadyFiles, getReadyUrls, clearReady, lhUrl };
 })();
