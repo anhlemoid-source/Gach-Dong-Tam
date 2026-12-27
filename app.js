@@ -1,6 +1,6 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.3 — APPLICATION LOGIC (app.js)
-// Nâng cấp V3.3:
+// ĐỒNG TÂM BÁO GIÁ V2.1 — APPLICATION LOGIC (app.js)
+// Nâng cấp V2.1:
 //  1. Khởi động tức thì (<0.05s) từ bộ nhớ đệm localStorage + đồng bộ ngầm bằng JSONP GET
 //  2. Lazy rendering từng tab (tabDirty) giúp cuộn và mở trang siêu mượt trên điện thoại
 //  3. Sửa triệt để lỗi Lưu ảnh / Lưu tất cả trên iPhone (Safari & Zalo), Android & Máy tính (+ Tải .ZIP)
@@ -47,6 +47,8 @@ const ICONS = {
   search:     '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
   refresh:    '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>',
   gallery:    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m21 15-4.5-4.5-5.5 5.5-2.5-2.5L3 19"/>',
+  cart:       '<circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/><path d="M2.5 4h2.8l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.4-1.1l1.8-6.8H6.2"/>',
+  external:   '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H11"/>',
   bag:        '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   logout:     '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
   menu:       '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -207,7 +209,12 @@ function isIOS() {
 }
 
 function isZaloWebView() {
-  return /Zalo/i.test(navigator.userAgent || '');
+  const ua = navigator.userAgent || '';
+  return /Zalo|ZaloTheme|ZaloLanguage/i.test(ua);
+}
+
+function isAndroid() {
+  return /Android/i.test(navigator.userAgent || '');
 }
 
 function getDeviceInfo() {
@@ -257,7 +264,7 @@ function copyText(txt, msg) {
 // ============================================================================
 function cacheKeyForToken(tk) {
   const prefix = String(tk || '').slice(0, 12);
-  return 'dt_v33_cache_' + prefix;
+  return 'dt_v21_cache_' + prefix;
 }
 
 function saveDataCache(res) {
@@ -265,7 +272,7 @@ function saveDataCache(res) {
   try {
     // Dọn các bản cache cũ của token khác để không đầy bộ nhớ
     Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('dt_v33_cache_') && k !== cacheKeyForToken(authToken)) {
+      if (k.startsWith('dt_v21_cache_') && k !== cacheKeyForToken(authToken)) {
         localStorage.removeItem(k);
       }
     });
@@ -290,7 +297,7 @@ function saveDataCache(res) {
 function clearDataCache() {
   try {
     Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('dt_v33_cache_')) localStorage.removeItem(k);
+      if (k.startsWith('dt_v21_cache_')) localStorage.removeItem(k);
     });
   } catch (e) {}
 }
@@ -341,7 +348,7 @@ async function handleLoginSubmit(ev) {
       errBox.style.display = 'block';
     }
   } catch (e) {
-    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v3.3.gs.';
+    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v2.1.gs.';
     errBox.style.display = 'block';
   } finally {
     btn.disabled = false;
@@ -383,7 +390,7 @@ function applyRoleUI() {
   chip.className = 'role-chip ' + (curPerms.role === 'ADMIN' ? 'is-admin' : curPerms.role === 'KINH_DOANH' ? 'is-sales' : 'is-dealer');
   el('role-chip-text').textContent = `${curUser.fullName} · ${curPerms.roleLabel}`;
 
-  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V3.3 · ${curPerms.roleLabel.toUpperCase()}`;
+  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V2.1 · ${curPerms.roleLabel.toUpperCase()}`;
   el('hero-greeting').textContent = `Xin chào, ${curUser.fullName}`;
   el('hero-sub').textContent = curPerms.canSeeStock
     ? 'Toàn quyền tra cứu giá bán 8 ngành hàng, giá Kích cầu, CT Nhà Đẹp, tồn kho 3 kho (Long An, Tân Kiên, Bình Dương) & xuất ảnh báo giá.'
@@ -874,7 +881,7 @@ function gachCardHTML(p) {
         ${(p.kt || p.faceLabel) ? `<span class="tag-sz">${esc([p.kt ? p.kt.replace(' cm', '') : '', p.faceLabel].filter(Boolean).join(' · '))}</span>` : ''}
         <div class="card-act-row">
           <button class="mini-fab ${faved ? 'faved' : ''}" title="Ghim mẫu" onclick="toggleFav(event,'${esc(p.ma)}')">${ic('star', 'ic-sm')}</button>
-          <button class="mini-fab ${picked ? 'picked' : ''}" title="Thêm vào Giỏ ảnh" onclick="togglePick(event,'gach','${esc(p.ma)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          <button class="mini-fab ${picked ? 'picked' : ''}" title="Thêm vào Giỏ hàng" onclick="togglePick(event,'gach','${esc(p.ma)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
         </div>
         ${p.img
           ? `<img src="${esc(DT_EXPORT.lhUrl(p.img, 420))}" loading="lazy" decoding="async" alt="${esc(p.ma)}" onerror="this.outerHTML='<div class=no-img>Chưa có ảnh</div>'">`
@@ -937,7 +944,7 @@ function renderNgoi() {
         <div class="p-img">
           <span class="tag-sz">${esc(n.pl)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ngoi','${esc(n.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ngoi','${esc(n.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${n.img ? `<img src="${esc(DT_EXPORT.lhUrl(n.img, 420))}" loading="lazy" decoding="async" alt="${esc(n.ten)}">` : `<div class="no-img">${ic('roof')}<span>${esc(n.ma)}</span></div>`}
         </div>
@@ -965,7 +972,7 @@ function renderKinh() {
         <div class="p-img">
           <span class="tag-sz">${esc(k.qc)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'kinh','${esc(k.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'kinh','${esc(k.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${k.img ? `<img src="${esc(DT_EXPORT.lhUrl(k.img, 420))}" loading="lazy" decoding="async" alt="${esc(k.ten)}">` : `<div class="no-img">${ic('glassblock')}<span>${esc(k.ma)}</span></div>`}
         </div>
@@ -1002,7 +1009,7 @@ function renderGachBong() {
         <div class="p-img">
           <span class="tag-sz">${esc(x.pl)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'gachbong','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'gachbong','${esc(x.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('pattern')}<span>${esc(x.qc)}</span></div>`}
         </div>
@@ -1040,7 +1047,7 @@ function renderTBVS() {
         <div class="p-img">
           <span class="tag-sz">${esc(x.ma || x.pl)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'tbvs','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'tbvs','${esc(x.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('sanitary')}<span>${esc(x.ma || x.pl)}</span></div>`}
         </div>
@@ -1066,7 +1073,7 @@ function renderKeo() {
         <div class="p-img">
           <span class="tag-sz">${esc(x.qc)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'keo','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'keo','${esc(x.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('adhesive')}<span>${esc(x.ma)}</span></div>`}
         </div>
@@ -1108,7 +1115,7 @@ function renderRon() {
         <div class="p-img">
           <span class="tag-sz">${esc(x.qc)}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ron','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ron','${esc(x.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('grout')}<span>${esc(x.qc)}</span></div>`}
         </div>
@@ -1147,7 +1154,7 @@ function renderSon() {
         <div class="p-img">
           <span class="tag-sz">${esc([x.qc, x.base].filter(Boolean).join(' · '))}</span>
           <div class="card-act-row">
-            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'son','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'son','${esc(x.id)}')">${ic(picked ? 'check' : 'cart', 'ic-sm')}</button>
           </div>
           ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(titleShow)}">` : `<div class="no-img">${ic('paint')}<span>${esc(x.ma || x.dong)}</span></div>`}
         </div>
@@ -1394,15 +1401,67 @@ function calcDetail() {
   }
 }
 
-function openLightbox(src, hintText) {
+let _lbCloudUrl = '';
+let _lbDownloadUrl = '';
+let _lbCaption = '';
+
+function openLightbox(src, hintText, opts) {
   if (!src) return;
   el('lb-img').src = src;
-  el('lb-hint').textContent = hintText || 'Nhấn giữ trực tiếp vào ảnh để Lưu vào Ảnh';
+  el('lb-hint').textContent = hintText || 'Nhấn giữ trực tiếp vào ảnh để Lưu hoặc Chuyển tiếp';
+  _lbCloudUrl = (opts && opts.cloudUrl) || '';
+  _lbDownloadUrl = (opts && opts.downloadUrl) || _lbCloudUrl;
+  _lbCaption = (opts && opts.caption) || '';
+  const actEl = el('lb-actions');
+  if (actEl) {
+    actEl.style.display = _lbCloudUrl ? 'flex' : 'none';
+    const extBtn = el('lb-btn-ext');
+    if (extBtn) extBtn.textContent = isIOS() ? 'Tải qua Safari' : 'Tải file ảnh về máy';
+  }
   el('lb').classList.add('open');
 }
 
 function closeLightbox() {
   el('lb').classList.remove('open');
+}
+
+function copyCurrentLightboxLink() {
+  if (!_lbCloudUrl) return;
+  const txt = _lbCaption ? (_lbCaption + '\nẢnh báo giá HD: ' + _lbCloudUrl) : _lbCloudUrl;
+  copyText(txt, 'Đã copy nội dung & link ảnh! Dán thẳng vào khung chat Zalo.');
+}
+
+function openCurrentLightboxInBrowser() {
+  const target = _lbDownloadUrl || _lbCloudUrl;
+  if (!target) return;
+  if (isAndroid()) {
+    window.location.href = target;
+  } else {
+    openUrlInExternalBrowser(target);
+  }
+}
+
+function openUrlInExternalBrowser(url) {
+  const clean = String(url || window.location.href);
+  if (isIOS()) {
+    // Mở trực tiếp trên Safari iOS từ Zalo WebView
+    window.location.href = 'x-safari-' + clean;
+    setTimeout(() => {
+      try { window.open(clean, '_blank'); } catch (e) {}
+    }, 700);
+    return;
+  }
+  if (isAndroid()) {
+    const noProto = clean.replace(/^https?:\/\//i, '');
+    const scheme = clean.startsWith('http://') ? 'http' : 'https';
+    window.location.href = `intent://${noProto}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(clean)};end`;
+    return;
+  }
+  window.open(clean, '_blank');
+}
+
+function openAppInExternalBrowser() {
+  openUrlInExternalBrowser(window.location.href);
 }
 
 function zoomCurrentImg() {
@@ -1551,13 +1610,13 @@ function togglePick(ev, type, key) {
   const idx = gioAnh.findIndex(x => x.id === id);
   if (idx >= 0) {
     gioAnh.splice(idx, 1);
-    toast('Đã bỏ khỏi Giỏ ảnh');
+    toast('Đã bỏ khỏi Giỏ hàng');
   } else {
-    if (gioAnh.length >= 10) return toast('Giỏ ảnh tối đa 10 mẫu mỗi đợt.');
+    if (gioAnh.length >= 10) return toast('Giỏ hàng tối đa 10 mẫu mỗi đợt.');
     const raw = findRaw(type, key);
     if (!raw || !raw.img) return toast('Sản phẩm này chưa có ảnh để xuất.');
     gioAnh.push({ id, type, key });
-    toast('Đã thêm vào Giỏ ảnh');
+    toast('Đã thêm vào Giỏ hàng');
   }
   localStorage.setItem('dt_v8_ga', JSON.stringify(gioAnh));
   updCounts();
@@ -1593,7 +1652,7 @@ function renderGaList() {
   const items = resolveGaItems();
   const listEl = el('ga-list');
   if (!items.length) {
-    listEl.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--ink-3)">Chưa chọn mẫu ảnh nào.<br>Bấm biểu tượng khung ảnh ở góc trên phải mỗi thẻ sản phẩm để thêm vào đây.</div>';
+    listEl.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--ink-3)">Chưa chọn mẫu ảnh nào.<br>Bấm biểu tượng giỏ hàng ở góc trên phải mỗi thẻ sản phẩm để thêm vào đây.</div>';
     el('ga-opts').style.display = 'none';
     el('ga-foot').style.display = 'none';
     return;
@@ -1683,8 +1742,65 @@ async function exportSingleCurrent(noPrice) {
 
 async function exportBatch(noPrice) {
   const items = resolveGaItems();
-  if (!items.length) return toast('Giỏ ảnh đang trống.');
+  if (!items.length) return toast('Giỏ hàng đang trống.');
   await executeExport(items, noPrice);
+}
+
+async function ensureCloudUpload(i) {
+  const list = DT_EXPORT.getReadyList();
+  const item = list[i];
+  if (!item) return null;
+  if (item.cloud && item.cloud.viewUrl) return item.cloud;
+
+  const base64 = await DT_EXPORT.blobToBase64(item.blob);
+  const res = await apiPost({
+    action: 'uploadExportImage',
+    token: authToken,
+    fileName: item.name,
+    mimeType: 'image/jpeg',
+    base64
+  });
+
+  if (res && res.status === 'OK' && res.viewUrl) {
+    item.cloud = res;
+    // Nâng cấp ảnh preview sang link HTTPS thật (chỉ thay sau khi xác nhận ảnh tải xong)
+    // để người dùng nhấn giữ ảnh trong Zalo hiện đủ nút "Lưu ảnh" và "Chuyển tiếp" gốc của Zalo
+    const imgEl = document.getElementById('pv-img-' + i);
+    if (imgEl && res.isPublic) {
+      const probe = new Image();
+      probe.onload = () => { imgEl.src = res.viewUrl; };
+      probe.src = res.viewUrl;
+    }
+    return res;
+  }
+  throw new Error((res && res.message) || 'Không tạo được link ảnh trực tiếp.');
+}
+
+async function uploadZipToCloud() {
+  const list = DT_EXPORT.getReadyList();
+  if (!list.length) return null;
+  const zipBlob = await DT_EXPORT.buildZipBlob();
+  if (!zipBlob) return null;
+  const fname = `DongTam_BaoGia_${new Date().toISOString().slice(0, 10)}_${list.length}anh.zip`;
+  const base64 = await DT_EXPORT.blobToBase64(zipBlob);
+  const res = await apiPost({
+    action: 'uploadExportImage',
+    token: authToken,
+    fileName: fname,
+    mimeType: 'application/zip',
+    base64
+  });
+  if (res && res.status === 'OK' && res.downloadUrl) {
+    return { ...res, fileName: fname };
+  }
+  throw new Error((res && res.message) || 'Không tạo được link tải gói ZIP.');
+}
+
+function buildQuickCaptionForItem(entry) {
+  const code = entry && entry.item ? entry.item.code : 'Sản phẩm Đồng Tâm';
+  const pills = (entry && entry.allPills) || [];
+  const priceLine = pills.map(p => `${p.label}: ${p.val}`).join(' · ');
+  return `ĐỒNG TÂM BÁO GIÁ · ${code}${priceLine ? '\n' + priceLine : ''}`;
 }
 
 async function executeExport(items, noPrice) {
@@ -1709,9 +1825,20 @@ async function executeExport(items, noPrice) {
     el('pv-title').textContent = `Đã tạo ${list.length} ảnh ĐỒNG TÂM BÁO GIÁ` + (failedCodes.length ? ` (${failedCodes.length} mã lỗi ảnh)` : '');
     el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi Zalo hoặc lưu về máy.';
 
+    const inZalo = isZaloWebView();
+    const zBar = el('pv-zalo-bar');
+    if (zBar) zBar.classList.toggle('show', inZalo);
+
+    const tipEl = el('pv-share-tip');
+    if (tipEl) {
+      tipEl.innerHTML = inZalo
+        ? '<b>Đang mở bằng Zalo:</b> Bấm <b>Lưu</b> / <b>Lưu tất cả</b> để tải trực tiếp về máy, hoặc bấm <b>Gửi</b> để chia sẻ link ảnh HD / nhấn giữ trực tiếp vào ảnh để <b>Lưu ảnh</b> hoặc <b>Chuyển tiếp Zalo</b>.'
+        : '<b>Tải &amp; Chia sẻ nhanh:</b> Bấm <b>Gửi</b> để chia sẻ qua Zalo hoặc bấm <b>Lưu</b> / <b>Lưu tất cả</b> để tải về máy (trên iPhone Safari chọn <b>"Lưu hình ảnh"</b> trong bảng hiện ra).';
+    }
+
     el('pv-grid').innerHTML = list.map((o, i) => `
       <div class="pv-card">
-        <img src="${o.dataUrl}" alt="${esc(o.name)}" onclick="openReadyLightbox(${i})"/>
+        <img id="pv-img-${i}" src="${o.dataUrl}" alt="${esc(o.name)}" onclick="openReadyLightbox(${i})"/>
         <div class="pv-act">
           <button class="btn-primary btn-brand" onclick="shareSingleImg(${i})">Gửi</button>
           <button class="btn-outline" onclick="copyReadyImg(${i})">Copy</button>
@@ -1719,23 +1846,44 @@ async function executeExport(items, noPrice) {
         </div>
       </div>`).join('');
 
-    // Hiện nút Tải .ZIP trên Máy tính / Android khi có nhiều hơn 1 ảnh
-    const showZip = list.length > 1 && !isIOS();
+    const showZip = list.length > 1 && (!isIOS() || inZalo);
     el('btn-save-zip').style.display = showZip ? 'inline-flex' : 'none';
-    el('btn-save-all').innerHTML = ic('download') + (isIOS() ? ' Lưu vào Ảnh' : ' Lưu tất cả');
+    el('btn-save-all').innerHTML = ic('download') + (isIOS() && !inZalo ? ' Lưu vào Ảnh' : ' Lưu tất cả');
 
     el('bd').classList.add('open');
     el('pv-modal').classList.add('open');
     toast(`Đã tạo xong ${list.length} ảnh sẵn sàng gửi & lưu!`);
+
+    // Khi mở trong Zalo WebView: tự động tạo sẵn link HTTPS ngầm cho các ảnh đầu
+    // để nhấn giữ ảnh hoạt động ngay lập tức với menu gốc của Zalo
+    if (inZalo && list.length <= 4) {
+      (async () => {
+        for (let i = 0; i < list.length; i++) {
+          try { await ensureCloudUpload(i); } catch (e) { break; }
+        }
+      })();
+    }
   } catch (e) {
     toast(e.message || 'Lỗi tạo ảnh. Hãy kiểm tra lại kết nối.', 4500);
   }
 }
 
-function openReadyLightbox(i) {
+async function openReadyLightbox(i) {
   const list = DT_EXPORT.getReadyList();
-  if (!list[i]) return;
-  openLightbox(list[i].dataUrl, 'Nhấn giữ trực tiếp vào ảnh → chọn "Lưu vào Ảnh"');
+  const entry = list[i];
+  if (!entry) return;
+  const imgSrc = (entry.cloud && entry.cloud.isPublic && entry.cloud.viewUrl) ? entry.cloud.viewUrl : entry.dataUrl;
+  openLightbox(
+    imgSrc,
+    isZaloWebView()
+      ? 'Nhấn giữ trực tiếp vào ảnh → chọn "Lưu ảnh" hoặc "Chuyển tiếp"'
+      : 'Nhấn giữ trực tiếp vào ảnh → chọn "Lưu vào Ảnh"',
+    entry.cloud ? {
+      cloudUrl: entry.cloud.viewUrl,
+      downloadUrl: entry.cloud.downloadUrl,
+      caption: buildQuickCaptionForItem(entry)
+    } : null
+  );
 }
 
 function triggerDirectBlobDownload(blob, filename) {
@@ -1753,6 +1901,17 @@ function triggerDirectBlobDownload(blob, filename) {
   }, 60000);
 }
 
+function triggerHttpsDownload(downloadUrl, filename) {
+  const a = document.createElement('a');
+  a.href = downloadUrl;
+  if (filename) a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 5000);
+}
+
 async function shareFilesSafely(files, hintOnOpen) {
   if (!files || !files.length) return false;
   if (!navigator.share) return false;
@@ -1764,40 +1923,102 @@ async function shareFilesSafely(files, hintOnOpen) {
     await navigator.share({ files });
     return true;
   } catch (err) {
-    if (err && err.name === 'AbortError') return true; // Người dùng chủ động đóng sheet
+    if (err && err.name === 'AbortError') return true;
     console.warn('[DT-Share] Share error:', err);
     return false;
   }
 }
 
+async function shareUrlSafely(title, text, url) {
+  if (!navigator.share || !url) return false;
+  try {
+    await navigator.share({ title, text, url });
+    return true;
+  } catch (err) {
+    if (err && err.name === 'AbortError') return true;
+    return false;
+  }
+}
+
 async function triggerNativeShare() {
+  const list = DT_EXPORT.getReadyList();
+  if (!list.length) return;
+  if (list.length === 1) {
+    await shareSingleImg(0);
+    return;
+  }
+
+  // Tầng 1: Chia sẻ trực tiếp file ảnh (Safari iOS / Chrome Android)
   const files = DT_EXPORT.getReadyFiles();
-  const ok = await shareFilesSafely(files);
-  if (!ok) {
-    if (files.length > 1) {
-      toast('Trình duyệt hạn chế gửi nhiều ảnh 1 lúc. Hãy bấm "Gửi" từng ảnh hoặc bấm "Lưu tất cả"!', 4500);
-    } else {
-      toast('Khung Zalo chặn nút Gửi — hãy chạm vào ảnh rồi nhấn giữ để Lưu/Chia sẻ, hoặc mở bằng Safari!', 4800);
+  if (!isZaloWebView()) {
+    const ok = await shareFilesSafely(files);
+    if (ok) return;
+  } else {
+    // Trong Zalo iOS thử share file trước (nếu phiên bản Zalo cho phép)
+    const ok = await shareFilesSafely(files);
+    if (ok) return;
+  }
+
+  // Tầng 2 (Zalo WebView): Tạo link ảnh HTTPS cho từng mẫu -> chia sẻ / copy dán thẳng vào Zalo
+  toast(`Đang tạo link ảnh HD cho ${list.length} mẫu để gửi qua Zalo...`, 8000);
+  try {
+    const lines = ['ĐỒNG TÂM BÁO GIÁ (Ảnh HD):'];
+    let firstUrl = '';
+    for (let i = 0; i < list.length; i++) {
+      const cloud = await ensureCloudUpload(i);
+      if (cloud && cloud.viewUrl) {
+        if (!firstUrl) firstUrl = cloud.viewUrl;
+        const caption = buildQuickCaptionForItem(list[i]).replace('ĐỒNG TÂM BÁO GIÁ · ', '');
+        lines.push(`${i + 1}. ${caption}\n${cloud.viewUrl}`);
+      }
     }
+    const shareMsg = lines.join('\n\n');
+    const sharedUrl = await shareUrlSafely('Đồng Tâm Báo Giá', shareMsg, firstUrl);
+    if (!sharedUrl) {
+      copyText(shareMsg, `Đã copy trọn bộ ${list.length} link ảnh báo giá! Dán thẳng vào chat Zalo để gửi.`);
+    }
+  } catch (e) {
+    toast('Không chia sẻ trực tiếp được trong Zalo. Hãy bấm "Mở Safari / Chrome" hoặc nhấn giữ từng ảnh!', 5000);
   }
 }
 
 async function shareSingleImg(i) {
   const list = DT_EXPORT.getReadyList();
-  if (!list[i]) return;
-  const ok = await shareFilesSafely([list[i].file]);
-  if (!ok) {
+  const entry = list[i];
+  if (!entry) return;
+
+  // Tầng 1: Web Share API gửi file ảnh trực tiếp (mượt trên Safari iOS & Chrome Android)
+  const okFile = await shareFilesSafely([entry.file]);
+  if (okFile) return;
+
+  // Tầng 2 (Zalo WebView chặn share file): Tạo link HTTPS ảnh thật qua WebAPI -> share URL hoặc mở Lightbox HTTPS
+  toast('Đang chuẩn bị ảnh chia sẻ trực tiếp trong Zalo...', 6000);
+  try {
+    const cloud = await ensureCloudUpload(i);
+    const caption = buildQuickCaptionForItem(entry);
+    const okUrl = await shareUrlSafely(entry.item.code, caption, cloud.viewUrl);
+    if (okUrl) return;
+
+    // Zalo Android không có navigator.share -> copy sẵn link + mở Lightbox ảnh HTTPS thật để nhấn giữ Chuyển tiếp
+    copyText(`${caption}\nẢnh báo giá: ${cloud.viewUrl}`, 'Đã copy nội dung & link ảnh! Nhấn giữ ảnh để Chuyển tiếp Zalo hoặc dán vào chat.');
+    openLightbox(
+      cloud.isPublic ? cloud.viewUrl : entry.dataUrl,
+      'Nhấn giữ vào ảnh → chọn "Chuyển tiếp / Chia sẻ" hoặc bấm nút bên dưới',
+      { cloudUrl: cloud.viewUrl, downloadUrl: cloud.downloadUrl, caption }
+    );
+  } catch (e) {
     openReadyLightbox(i);
-    toast('Khung trình duyệt chặn chia sẻ trực tiếp — hãy nhấn giữ vào ảnh để Lưu/Gửi!', 4200);
+    toast('Khung Zalo chặn chia sẻ file — hãy nhấn giữ ảnh để Lưu/Gửi hoặc bấm "Mở Safari / Chrome"!', 4800);
   }
 }
 
 async function copyReadyImg(i) {
   const list = DT_EXPORT.getReadyList();
-  if (!list[i]) return;
+  const entry = list[i];
+  if (!entry) return;
   try {
     const img = new Image();
-    img.src = list[i].dataUrl;
+    img.src = entry.dataUrl;
     await img.decode();
     const c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -1805,20 +2026,59 @@ async function copyReadyImg(i) {
     const pngBlob = await new Promise(r => c.toBlob(r, 'image/png'));
     c.width = 0; c.height = 0;
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-    toast('Đã copy ảnh! Dán (Ctrl+V) thẳng vào Zalo.');
+    toast('Đã copy ảnh! Dán thẳng vào Zalo.');
   } catch (e) {
+    // Dự phòng trên Zalo mobile: tạo link ảnh HTTPS và copy luôn nội dung + link
+    if (isZaloWebView()) {
+      try {
+        toast('Đang tạo link ảnh để copy dán Zalo...', 5000);
+        const cloud = await ensureCloudUpload(i);
+        copyText(`${buildQuickCaptionForItem(entry)}\n${cloud.viewUrl}`, 'Đã copy báo giá & link ảnh HD! Dán thẳng vào Zalo.');
+        return;
+      } catch (e2) {}
+    }
     toast('Thiết bị không hỗ trợ Copy ảnh tự động — hãy bấm "Lưu" hoặc nhấn giữ ảnh!', 3800);
   }
 }
 
-// LƯU 1 ẢNH CHUẨN MỌI THIẾT BỊ (iOS Safari -> Save Image vào Photos; Zalo iOS -> Lightbox nhấn giữ; PC/Android -> Tải trực tiếp)
+// LƯU 1 ẢNH CHUẨN MỌI THIẾT BỊ (HỖ TRỢ TRỰC TIẾP TRONG ZALO ANDROID & ZALO IPHONE)
 async function downloadReadyImg(i) {
   const list = DT_EXPORT.getReadyList();
-  if (!list[i]) return;
-  const item = list[i];
+  const entry = list[i];
+  if (!entry) return;
 
+  // 1. Khi đang mở bằng Zalo WebView (Android hoặc iPhone)
+  if (isZaloWebView()) {
+    if (isIOS()) {
+      const ok = await shareFilesSafely([entry.file], 'Chọn "Lưu hình ảnh" trong bảng vừa mở!');
+      if (ok) return;
+    }
+    toast('Đang tạo link tải ảnh trực tiếp cho Zalo...', 6000);
+    try {
+      const cloud = await ensureCloudUpload(i);
+      if (isAndroid()) {
+        // Zalo Android DownloadManager chỉ tải được link HTTPS thật (không tải được blob:)
+        triggerHttpsDownload(cloud.downloadUrl, entry.name);
+        toast('Đang tải ảnh về máy qua Zalo: ' + entry.name, 4000);
+      } else {
+        // Zalo iOS: mở Lightbox dùng link ảnh HTTPS thật để nhấn giữ -> "Lưu ảnh" hoặc bấm "Tải qua Safari"
+        openLightbox(
+          cloud.isPublic ? cloud.viewUrl : entry.dataUrl,
+          'Nhấn giữ trực tiếp vào ảnh → chọn "Lưu ảnh" (hoặc bấm Tải qua Safari bên dưới)',
+          { cloudUrl: cloud.viewUrl, downloadUrl: cloud.downloadUrl, caption: buildQuickCaptionForItem(entry) }
+        );
+      }
+      return;
+    } catch (e) {
+      openReadyLightbox(i);
+      toast('Không tạo được link tải tự động — hãy nhấn giữ vào ảnh để Lưu về máy!', 4500);
+      return;
+    }
+  }
+
+  // 2. Safari iOS: mở Share Sheet để lưu thẳng vào Thư viện Ảnh (Photos)
   if (isIOS()) {
-    const ok = await shareFilesSafely([item.file], 'Chọn "Lưu hình ảnh" (Save Image) trong bảng vừa mở để lưu vào Thư viện Ảnh!');
+    const ok = await shareFilesSafely([entry.file], 'Chọn "Lưu hình ảnh" (Save Image) trong bảng vừa mở để lưu vào Thư viện Ảnh!');
     if (!ok) {
       openReadyLightbox(i);
       toast('Nhấn giữ trực tiếp vào ảnh → chọn "Lưu vào Ảnh"!', 4200);
@@ -1826,12 +2086,12 @@ async function downloadReadyImg(i) {
     return;
   }
 
-  // Android / Desktop: tải trực tiếp đồng bộ ngay trong click handler
-  triggerDirectBlobDownload(item.blob, item.name);
-  toast('Đã lưu ảnh: ' + item.name);
+  // 3. Chrome Android / Máy tính: tải trực tiếp đồng bộ ngay trong click
+  triggerDirectBlobDownload(entry.blob, entry.name);
+  toast('Đã lưu ảnh: ' + entry.name);
 }
 
-// LƯU TẤT CẢ ẢNH CHUẨN MỌI THIẾT BỊ
+// LƯU TẤT CẢ ẢNH CHUẨN MỌI THIẾT BỊ (HỖ TRỢ TRỰC TIẾP TRONG ZALO)
 async function downloadAllReady() {
   const list = DT_EXPORT.getReadyList();
   if (!list.length) return;
@@ -1840,16 +2100,28 @@ async function downloadAllReady() {
     return;
   }
 
+  // 1. Khi mở trong Zalo WebView: đóng gói 1 file .ZIP tải qua HTTPS (1 bấm tải đủ toàn bộ ảnh!)
+  if (isZaloWebView()) {
+    if (isIOS()) {
+      const files = DT_EXPORT.getReadyFiles();
+      const ok = await shareFilesSafely(files, `Chọn "Lưu ${files.length} hình ảnh" trong bảng vừa mở!`);
+      if (ok) return;
+    }
+    await downloadZipReady();
+    return;
+  }
+
+  // 2. Safari iOS: lưu đồng loạt vào Thư viện Ảnh
   if (isIOS()) {
     const files = DT_EXPORT.getReadyFiles();
     const ok = await shareFilesSafely(files, `Chọn "Lưu ${files.length} hình ảnh" trong bảng vừa mở để lưu thẳng vào Thư viện Ảnh!`);
     if (!ok) {
-      toast('Khung Zalo trên iPhone chặn lưu nhiều ảnh — hãy nhấn giữ từng ảnh hoặc mở trang bằng Safari để lưu 1 bấm!', 5200);
+      toast('Hãy nhấn giữ từng ảnh hoặc bấm nút "Lưu" ở từng mẫu!', 4500);
     }
     return;
   }
 
-  // Android / Desktop: tải ảnh đầu tiên đồng bộ ngay trong click, các ảnh tiếp theo cách 450ms
+  // 3. Chrome Android / Máy tính: tải đồng bộ ảnh đầu tiên, các ảnh sau cách 450ms
   triggerDirectBlobDownload(list[0].blob, list[0].name);
   for (let i = 1; i < list.length; i++) {
     setTimeout(() => triggerDirectBlobDownload(list[i].blob, list[i].name), i * 450);
@@ -1860,15 +2132,28 @@ async function downloadAllReady() {
 async function downloadZipReady() {
   const list = DT_EXPORT.getReadyList();
   if (!list.length) return;
-  toast('Đang đóng gói file .ZIP...');
+  toast(`Đang đóng gói ${list.length} ảnh thành file .ZIP...`, 7000);
   try {
+    if (isZaloWebView()) {
+      // Trong Zalo WebView: đẩy file ZIP lên Drive tạm lấy link HTTPS thật để tải trực tiếp
+      const cloudZip = await uploadZipToCloud();
+      if (isIOS()) {
+        openUrlInExternalBrowser(cloudZip.downloadUrl);
+        toast('Đang mở Safari tải gói .ZIP chứa toàn bộ ảnh!', 4500);
+      } else {
+        triggerHttpsDownload(cloudZip.downloadUrl, cloudZip.fileName);
+        toast(`Đang tải gói ${list.length} ảnh (.ZIP) về máy qua Zalo!`, 4500);
+      }
+      return;
+    }
+
     const zipBlob = await DT_EXPORT.buildZipBlob();
     if (!zipBlob) return;
     const fname = `DongTam_BaoGia_${new Date().toISOString().slice(0, 10)}_${list.length}anh.zip`;
     triggerDirectBlobDownload(zipBlob, fname);
     toast(`Đã tải xong gói ${list.length} ảnh (.ZIP)!`);
   } catch (e) {
-    toast('Không tạo được file ZIP: ' + e.message);
+    toast('Không tạo được gói tải: ' + e.message, 4500);
   }
 }
 
@@ -2169,7 +2454,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModals(); closeLightbox(); }
 });
 
-// Khởi động ĐỒNG TÂM BÁO GIÁ V3.3 (mở tức thì từ cache, đồng bộ ngầm sau khi vẽ xong khung)
+// Khởi động ĐỒNG TÂM BÁO GIÁ V2.1 (mở tức thì từ cache, đồng bộ ngầm sau khi vẽ xong khung)
 hydrateIcons();
 updCounts();
 if (authToken) {

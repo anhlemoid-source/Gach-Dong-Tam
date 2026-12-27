@@ -1,5 +1,5 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.3 — MODULE XUẤT ẢNH CỠ CHỮ LỚN (+2 SIZE) & TẢI ZIP (export.js)
+// ĐỒNG TÂM BÁO GIÁ V2.1 — MODULE XUẤT ẢNH CỠ CHỮ LỚN (+2 SIZE) & TẢI ZIP (export.js)
 // ============================================================================
 
 const DT_EXPORT = (() => {
@@ -41,7 +41,7 @@ const DT_EXPORT = (() => {
     const sep = direct.includes('?') ? '&' : '?';
 
     try {
-      return await tryLoadImage(direct + sep + 'dtv=33', true);
+      return await tryLoadImage(direct + sep + 'dtv=21', true);
     } catch (e1) {}
 
     if (opts && opts.apiUrl && opts.token) {
@@ -303,7 +303,7 @@ const DT_EXPORT = (() => {
       return { ...out, name: safeBaseName + '_DongTam.jpg', allPills: [] };
     }
 
-    // ===== CHẾ ĐỘ THẺ BÁO GIÁ V3.3 (CỠ CHỮ TĂNG +2 SIZE, GỌN SẮC NÉT) =====
+    // ===== CHẾ ĐỘ THẺ BÁO GIÁ V2.1 (CỠ CHỮ TĂNG +2 SIZE, GỌN SẮC NÉT) =====
     const W = targetW;
     const imgRatio = img.naturalHeight / Math.max(1, img.naturalWidth);
     const imgH = Math.round(Math.min(W * 1.0, Math.max(W * 0.72, W * imgRatio)));
@@ -528,7 +528,7 @@ const DT_EXPORT = (() => {
     const sigText = opts.signature ? opts.signature : 'ĐỒNG TÂM BÁO GIÁ · Hotline 0798912909';
     ctx.fillText(sigText, padX, footLineY + sigBarH / 2, W - padX * 2 - Math.round(230 * s));
 
-    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V3.3';
+    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V2.1';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8A857C';
     ctx.font = `600 ${Math.round(19.5 * s)}px "Montserrat", Arial, sans-serif`;
@@ -663,7 +663,8 @@ const DT_EXPORT = (() => {
           dataUrl: res.dataUrl,
           blobUrl,
           name: res.name,
-          allPills: res.allPills
+          allPills: res.allPills,
+          cloud: null
         });
       } catch (e) {
         console.warn('[DT-Export] Lỗi ảnh:', valid[i].code, e);
@@ -693,8 +694,21 @@ const DT_EXPORT = (() => {
     return { list: readyList, failedCodes };
   }
 
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error('Không đọc được dữ liệu file'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
   function getReadyList() { return readyList; }
   function getReadyFiles() { return readyList.map(x => x.file); }
 
-  return { run, getReadyList, getReadyFiles, clearReady, lhUrl, buildZipBlob };
+  return { run, getReadyList, getReadyFiles, clearReady, lhUrl, buildZipBlob, blobToBase64 };
 })();

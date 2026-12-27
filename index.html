@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#C4161C"/>
-<title>ĐỒNG TÂM BÁO GIÁ — V3.3</title>
+<title>ĐỒNG TÂM BÁO GIÁ — V2.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet"/>
@@ -475,7 +475,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .q-conv{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font-size:13.5px;line-height:1.55}
 .stock-warn{margin-top:8px;padding:9px 11px;border-radius:var(--radius-sm);background:var(--amber-soft);color:var(--amber);font-size:13px;font-weight:600;display:none}
 
-/* Giỏ ảnh */
+/* Giỏ hàng */
 .ga-item{
   display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);
   border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface);
@@ -493,6 +493,29 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .opt-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .opt-btn.on-brand{background:var(--brand);color:#fff;border-color:var(--brand)}
 .opt-btn.on-gold{background:var(--gold-dark);color:#fff;border-color:var(--gold-dark)}
+
+
+/* Zalo WebView Helper Bar */
+.zalo-bar{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;
+  border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.4;
+}
+.zalo-bar.show{display:flex;flex-wrap:wrap}
+.zalo-bar button{
+  background:#0068FF;color:#fff;border:none;border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.lb-actions{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:560px;
+}
+.lb-act-btn{
+  background:#FFFFFF;color:var(--ink);border:none;border-radius:999px;
+  padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.lb-act-btn.primary{background:var(--brand);color:#fff}
 
 /* Preview Grid & Share Tips */
 .share-tip{
@@ -562,7 +585,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     <div class="auth-brand">
       <div class="auth-logo-wrap" id="auth-dt-logo"></div>
       <h1 class="auth-title">ĐỒNG TÂM BÁO GIÁ</h1>
-      <span class="auth-ver">PHIÊN BẢN V3.3</span>
+      <span class="auth-ver">PHIÊN BẢN V2.1</span>
     </div>
     <div id="auth-err" class="auth-err"></div>
     <form id="login-form" onsubmit="handleLoginSubmit(event)">
@@ -601,7 +624,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
         <div class="tb-text">
           <div class="tb-name-row">
             <span class="tb-name">ĐỒNG TÂM BÁO GIÁ</span>
-            <span class="tb-ver">V3.3</span>
+            <span class="tb-ver">V2.1</span>
           </div>
           <div class="tb-sub" id="sync-status">Đang khởi động...</div>
         </div>
@@ -614,8 +637,8 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       </div>
       <button class="icon-btn" onclick="openQuickSearch()" title="Tìm nhanh Zalo (Ctrl+K)"><span data-ic="search"></span></button>
       <button class="icon-btn" onclick="loadData(true)" title="Cập nhật dữ liệu mới nhất từ Google Sheets"><span data-ic="refresh"></span></button>
-      <button class="icon-btn" onclick="openGioAnh()" title="Giỏ ảnh xuất khách">
-        <span data-ic="gallery"></span>
+      <button class="icon-btn" onclick="openGioAnh()" title="Giỏ hàng xuất báo giá">
+        <span data-ic="cart"></span>
         <span id="top-ga-bg" class="pill-badge">0</span>
       </button>
       <button class="icon-btn" id="top-ord-btn" onclick="swTab('order')" title="Đơn báo giá">
@@ -653,7 +676,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     <button class="sb-item" id="sb-order" onclick="swTab('order')"><span data-ic="bag"></span><span>Đơn báo giá</span><span class="sb-cnt" id="cnt-ord">0</span></button>
 
     <div class="sb-brand-foot">
-      <b>DONGTAM · V3.3</b>
+      <b>DONGTAM · V2.1</b>
       <i>Vì cuộc sống tươi đẹp</i><br/>
       Hotline: 0798912909
     </div>
@@ -679,13 +702,13 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       <div class="hero-banner">
         <div class="hero-top">
           <div>
-            <div class="hero-eyebrow" id="hero-role-eyebrow">ĐỒNG TÂM BÁO GIÁ V3.3 · VÌ CUỘC SỐNG TƯƠI ĐẸP</div>
+            <div class="hero-eyebrow" id="hero-role-eyebrow">ĐỒNG TÂM BÁO GIÁ V2.1 · VÌ CUỘC SỐNG TƯƠI ĐẸP</div>
             <h1 class="hero-h1" id="hero-greeting">Xin chào</h1>
             <p class="hero-p" id="hero-sub">Tra cứu nhanh bảng giá 8 ngành hàng, chương trình Kích cầu, CT Nhà Đẹp &amp; xuất ảnh báo giá.</p>
           </div>
           <div class="hero-actions">
             <button class="btn-outline" onclick="openQuickSearch()"><span data-ic="send"></span> Báo giá nhanh Zalo</button>
-            <button class="btn-outline" onclick="openGioAnh()"><span data-ic="gallery"></span> Giỏ ảnh (<span id="hero-ga-cnt">0</span>)</button>
+            <button class="btn-outline" onclick="openGioAnh()"><span data-ic="cart"></span> Giỏ hàng (<span id="hero-ga-cnt">0</span>)</button>
           </div>
         </div>
         <div class="dt-heritage">
@@ -922,10 +945,10 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   </main>
 </div>
 
-<!-- NÚT NỔI GIỎ ẢNH -->
+<!-- NÚT NỔI GIỎ HÀNG -->
 <button id="ga-fab" class="ga-fab" onclick="openGioAnh()">
-  <span data-ic="gallery"></span>
-  <span>Giỏ ảnh</span>
+  <span data-ic="cart"></span>
+  <span>Giỏ hàng</span>
   <span id="ga-fab-cnt" class="cnt">0</span>
 </button>
 
@@ -980,11 +1003,11 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   </div>
 </div>
 
-<!-- MODAL GIỎ ẢNH XUẤT KHÁCH -->
+<!-- MODAL GIỎ HÀNG XUẤT BÁO GIÁ -->
 <div id="ga-sheet" class="modal-sheet">
   <div class="ms-head">
     <div>
-      <div class="ms-title">Giỏ ảnh báo giá</div>
+      <div class="ms-title">Giỏ hàng báo giá</div>
       <div class="ms-sub">Tối đa 10 mẫu/đợt · Gắn logo Đồng Tâm chân ảnh gọn sắc nét</div>
     </div>
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
@@ -1025,8 +1048,12 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
   </div>
   <div class="ms-body">
+    <div class="zalo-bar" id="pv-zalo-bar">
+      <span>Đang mở trong <b>Zalo</b> — đã bật chế độ tải &amp; chia sẻ trực tiếp qua link ảnh HD.</span>
+      <button type="button" onclick="openAppInExternalBrowser()"><span data-ic="external" data-ic-cls="ic-sm"></span> Mở Safari / Chrome</button>
+    </div>
     <div class="share-tip" id="pv-share-tip">
-      <b>Cách lưu ảnh về máy nhanh:</b> Trên <b>iPhone (Safari)</b> bấm <b>Lưu</b> / <b>Lưu tất cả</b> rồi chọn <b>"Lưu hình ảnh"</b> trong bảng hiện ra để lưu thẳng vào Thư viện Ảnh. Nếu mở trong khung Zalo, <b>nhấn giữ trực tiếp vào từng ảnh</b> → chọn <b>Lưu vào Ảnh</b>.
+      <b>Tải &amp; Chia sẻ ảnh báo giá:</b> Bấm <b>Gửi</b> hoặc <b>Lưu</b> ở từng ảnh (hoặc bấm <b>Gửi tất cả</b> / <b>Lưu tất cả</b> bên dưới). Chạm vào ảnh để phóng to hoặc nhấn giữ trực tiếp để lưu/chuyển tiếp nhanh.
     </div>
     <div id="pv-grid" class="pv-grid"></div>
   </div>
@@ -1059,18 +1086,22 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   </div>
 </div>
 
-<!-- LIGHTBOX XEM & NHẤN GIỮ LƯU ẢNH -->
+<!-- LIGHTBOX XEM & LƯU / CHIA SẺ ẢNH -->
 <div id="lb" class="lb" onclick="if(event.target===this)closeLightbox()">
   <div class="lb-top">
-    <span class="lb-hint" id="lb-hint">Nhấn giữ vào ảnh để Lưu về máy</span>
+    <span class="lb-hint" id="lb-hint">Nhấn giữ vào ảnh để Lưu hoặc Chuyển tiếp</span>
     <button class="lb-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
   </div>
   <img id="lb-img" alt=""/>
+  <div class="lb-actions" id="lb-actions" style="display:none">
+    <button class="lb-act-btn primary" id="lb-btn-copy" onclick="copyCurrentLightboxLink()">Sao chép link ảnh gửi Zalo</button>
+    <button class="lb-act-btn" id="lb-btn-ext" onclick="openCurrentLightboxInBrowser()">Mở trình duyệt tải về</button>
+  </div>
 </div>
 <div id="toast"></div>
 <div id="print-area"></div>
 
-<script src="export.js?v=3.3"></script>
-<script src="app.js?v=3.3"></script>
+<script src="export.js?v=2.1"></script>
+<script src="app.js?v=2.1"></script>
 </body>
 </html>
