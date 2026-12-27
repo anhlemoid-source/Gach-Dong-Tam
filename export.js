@@ -1,9 +1,9 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.2 — MODULE XUẤT ẢNH GỌN SẮC NÉT & ĐA NGÀNH HÀNG (export.js)
+// ĐỒNG TÂM BÁO GIÁ V3.3 — MODULE XUẤT ẢNH CỠ CHỮ LỚN (+2 SIZE) & TẢI ZIP (export.js)
 // ============================================================================
 
 const DT_EXPORT = (() => {
-  let readyList = []; // [{ item, file, dataUrl, blobUrl, name }]
+  let readyList = []; // [{ item, file, blob, dataUrl, blobUrl, name, allPills }]
 
   function lhUrl(u, sz) {
     if (!u) return '';
@@ -41,7 +41,7 @@ const DT_EXPORT = (() => {
     const sep = direct.includes('?') ? '&' : '?';
 
     try {
-      return await tryLoadImage(direct + sep + 'dtv=32', true);
+      return await tryLoadImage(direct + sep + 'dtv=33', true);
     } catch (e1) {}
 
     if (opts && opts.apiUrl && opts.token) {
@@ -88,18 +88,18 @@ const DT_EXPORT = (() => {
     return Math.round(((base - promo) / base) * 100);
   }
 
-  // Logo chữ DONGTAM + Vì cuộc sống tươi đẹp chuẩn theo mẫu người dùng gửi
+  // Logo chữ DONGTAM + Vì cuộc sống tươi đẹp (tăng +2 size sắc nét)
   function drawDongTamWordmark(ctx, rightEdgeX, topY, s, withPillBg) {
     ctx.save();
     if (withPillBg) {
-      const boxW = Math.round(212 * s);
-      const boxH = Math.round(64 * s);
+      const boxW = Math.round(252 * s);
+      const boxH = Math.round(76 * s);
       const x = rightEdgeX - boxW;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
       ctx.shadowBlur = Math.round(12 * s);
       ctx.shadowOffsetY = Math.round(3 * s);
-      roundRect(ctx, x, topY, boxW, boxH, Math.round(10 * s));
+      roundRect(ctx, x, topY, boxW, boxH, Math.round(11 * s));
       ctx.fill();
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(158, 27, 34, 0.24)';
@@ -109,22 +109,22 @@ const DT_EXPORT = (() => {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#9E1B22';
-      ctx.font = `italic 900 ${Math.round(28 * s)}px "Montserrat", Arial, sans-serif`;
-      ctx.fillText('DONGTAM', x + boxW / 2, topY + Math.round(8 * s));
+      ctx.font = `italic 900 ${Math.round(34 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('DONGTAM', x + boxW / 2, topY + Math.round(9 * s));
 
       ctx.fillStyle = '#8A94A6';
-      ctx.font = `italic 500 ${Math.round(14.5 * s)}px "Montserrat", Arial, sans-serif`;
-      ctx.fillText('Vì cuộc sống tươi đẹp', x + boxW / 2, topY + Math.round(40 * s));
+      ctx.font = `italic 500 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('Vì cuộc sống tươi đẹp', x + boxW / 2, topY + Math.round(47 * s));
     } else {
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#9E1B22';
-      ctx.font = `italic 900 ${Math.round(32 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.font = `italic 900 ${Math.round(38 * s)}px "Montserrat", Arial, sans-serif`;
       ctx.fillText('DONGTAM', rightEdgeX, topY);
 
       ctx.fillStyle = '#8A94A6';
-      ctx.font = `italic 500 ${Math.round(15.5 * s)}px "Montserrat", Arial, sans-serif`;
-      ctx.fillText('Vì cuộc sống tươi đẹp', rightEdgeX, topY + Math.round(35 * s));
+      ctx.font = `italic 500 ${Math.round(19.5 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('Vì cuộc sống tươi đẹp', rightEdgeX, topY + Math.round(42 * s));
     }
     ctx.textAlign = 'left';
     ctx.restore();
@@ -303,7 +303,7 @@ const DT_EXPORT = (() => {
       return { ...out, name: safeBaseName + '_DongTam.jpg', allPills: [] };
     }
 
-    // ===== CHẾ ĐỘ THẺ BÁO GIÁ GỌN SẮC NÉT V3.2 =====
+    // ===== CHẾ ĐỘ THẺ BÁO GIÁ V3.3 (CỠ CHỮ TĂNG +2 SIZE, GỌN SẮC NÉT) =====
     const W = targetW;
     const imgRatio = img.naturalHeight / Math.max(1, img.naturalWidth);
     const imgH = Math.round(Math.min(W * 1.0, Math.max(W * 0.72, W * imgRatio)));
@@ -313,16 +313,16 @@ const DT_EXPORT = (() => {
     const hasPromoRow = promoPills.length > 0;
     const hasBaseRow = basePills.length > 0;
 
-    // Tính chính xác từng đoạn chiều cao chân ảnh -> rút gọn tối đa khoảng trắng thừa
-    const topPad = Math.round(24 * s);        // dưới đường chỉ đỏ-vàng
-    const eyebrowGap = Math.round(24 * s);    // ĐỒNG TÂM BÁO GIÁ -> Mã sản phẩm
-    const codeGap = Math.round(44 * s);       // Mã sản phẩm -> Dòng quy cách
-    const specGap = Math.round(34 * s);       // Dòng quy cách -> Hàng giá đầu tiên
-    const promoH = hasPromoRow ? Math.round(74 * s) : 0;
-    const betweenRowsGap = (hasPromoRow && hasBaseRow) ? Math.round(10 * s) : 0;
-    const baseH = hasBaseRow ? Math.round(64 * s) : 0;
-    const preFootGap = Math.round(16 * s);    // khoảng đệm gọn ngay trên dòng chữ ký
-    const sigBarH = Math.round(44 * s);       // thanh chữ ký chân trang
+    // Tính chính xác từng khoảng cách theo cỡ chữ +2 size -> không cắt chữ, không dư khoảng trắng
+    const topPad = Math.round(24 * s);
+    const eyebrowGap = Math.round(28 * s);
+    const codeGap = Math.round(52 * s);
+    const specGap = Math.round(38 * s);
+    const promoH = hasPromoRow ? Math.round(96 * s) : 0;
+    const betweenRowsGap = (hasPromoRow && hasBaseRow) ? Math.round(12 * s) : 0;
+    const baseH = hasBaseRow ? Math.round(84 * s) : 0;
+    const preFootGap = Math.round(16 * s);
+    const sigBarH = Math.round(54 * s);
 
     const footH = Math.round(7 * s) + topPad + eyebrowGap + codeGap + specGap + promoH + betweenRowsGap + baseH + preFootGap + sigBarH;
     const H = imgH + footH;
@@ -348,57 +348,57 @@ const DT_EXPORT = (() => {
     }
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, imgH);
 
-    // Góc trên trái ảnh: Kích thước + Số Face (KHÔNG gắn logo ở góc trên phải ảnh)
+    // Góc trên trái ảnh: Kích thước + Số Face (+2 size) — KHÔNG gắn logo góc trên phải ảnh
     let badgeX = Math.round(24 * s);
     const badgeY = Math.round(24 * s);
-    const badgeH = Math.round(40 * s);
-    const badgeR = Math.round(9 * s);
+    const badgeH = Math.round(48 * s);
+    const badgeR = Math.round(10 * s);
 
     if (item.size) {
       const tagTxt = item.size.toUpperCase();
-      ctx.font = `700 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
-      const tw = ctx.measureText(tagTxt).width + Math.round(28 * s);
-      ctx.fillStyle = 'rgba(26, 25, 24, 0.80)';
+      ctx.font = `700 ${Math.round(23 * s)}px "Montserrat", Arial, sans-serif`;
+      const tw = ctx.measureText(tagTxt).width + Math.round(32 * s);
+      ctx.fillStyle = 'rgba(26, 25, 24, 0.82)';
       roundRect(ctx, badgeX, badgeY, tw, badgeH, badgeR);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tagTxt, badgeX + Math.round(14 * s), badgeY + badgeH / 2);
+      ctx.fillText(tagTxt, badgeX + Math.round(16 * s), badgeY + badgeH / 2);
       badgeX += tw + Math.round(10 * s);
     }
 
     if (item.faceLabel) {
       const faceTxt = item.faceLabel.toUpperCase();
-      ctx.font = `800 ${Math.round(17 * s)}px "Montserrat", Arial, sans-serif`;
-      const fw = ctx.measureText(faceTxt).width + Math.round(26 * s);
+      ctx.font = `800 ${Math.round(22 * s)}px "Montserrat", Arial, sans-serif`;
+      const fw = ctx.measureText(faceTxt).width + Math.round(30 * s);
       ctx.fillStyle = 'rgba(200, 162, 88, 0.96)';
       roundRect(ctx, badgeX, badgeY, fw, badgeH, badgeR);
       ctx.fill();
       ctx.fillStyle = '#1A1918';
       ctx.textBaseline = 'middle';
-      ctx.fillText(faceTxt, badgeX + Math.round(13 * s), badgeY + badgeH / 2);
+      ctx.fillText(faceTxt, badgeX + Math.round(15 * s), badgeY + badgeH / 2);
     }
 
-    // Dải nổi bật GIÁ TỐT góc dưới trái ảnh (nếu có Kích cầu / CT Nhà Đẹp)
+    // Dải nổi bật GIÁ TỐT góc dưới trái ảnh (+2 size)
     if (hasPromoRow) {
       const p = item.raw;
       const bestP = Math.min(...[p.giaKC, p.giaND].filter(x => x > 0));
       const pct = calcSavePct(p.giaM2, bestP);
       const promoBadgeTxt = pct > 0 ? `★ GIÁ TỐT · GIẢM ${pct}%` : '★ SẢN PHẨM GIÁ TỐT';
-      ctx.font = `800 ${Math.round(19 * s)}px "Montserrat", Arial, sans-serif`;
-      const pw = ctx.measureText(promoBadgeTxt).width + Math.round(34 * s);
-      const ph = Math.round(42 * s);
+      ctx.font = `800 ${Math.round(24 * s)}px "Montserrat", Arial, sans-serif`;
+      const pw = ctx.measureText(promoBadgeTxt).width + Math.round(38 * s);
+      const ph = Math.round(50 * s);
       const px = Math.round(24 * s);
       const py = imgH - ph - Math.round(20 * s);
       ctx.fillStyle = '#C4161C';
-      roundRect(ctx, px, py, pw, ph, Math.round(9 * s));
+      roundRect(ctx, px, py, pw, ph, Math.round(10 * s));
       ctx.fill();
       ctx.strokeStyle = '#F8DFA8';
-      ctx.lineWidth = Math.max(1.2, Math.round(1.6 * s));
+      ctx.lineWidth = Math.max(1.4, Math.round(1.8 * s));
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
       ctx.textBaseline = 'middle';
-      ctx.fillText(promoBadgeTxt, px + Math.round(17 * s), py + ph / 2);
+      ctx.fillText(promoBadgeTxt, px + Math.round(19 * s), py + ph / 2);
     }
 
     // Đường chỉ Đỏ - Vàng ngăn cách ảnh & chân báo giá
@@ -407,33 +407,33 @@ const DT_EXPORT = (() => {
     ctx.fillStyle = '#C8A258';
     ctx.fillRect(0, imgH + Math.round(5 * s), W, Math.round(2 * s));
 
-    const padX = Math.round(36 * s);
+    const padX = Math.round(34 * s);
     let y = imgH + Math.round(7 * s) + topPad;
 
-    // Góc trên bên phải phần chân ảnh: Logo DONGTAM + Vì cuộc sống tươi đẹp
-    drawDongTamWordmark(ctx, W - padX, y - Math.round(4 * s), s, false);
+    // Góc trên bên phải phần chân ảnh: Logo DONGTAM + Vì cuộc sống tươi đẹp (+2 size)
+    drawDongTamWordmark(ctx, W - padX, y - Math.round(2 * s), s, false);
 
-    // Góc trên bên trái phần chân ảnh: Tiêu đề + Mã sản phẩm + Thông số
-    const leftMaxW = W - padX * 2 - Math.round(215 * s);
+    // Góc trên bên trái phần chân ảnh: Tiêu đề + Mã sản phẩm + Thông số (+2 size)
+    const leftMaxW = W - padX * 2 - Math.round(256 * s);
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#9E1B22';
-    ctx.font = `800 ${Math.round(14.5 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `800 ${Math.round(19 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.fillText('ĐỒNG TÂM BÁO GIÁ · ĐÃ GỒM VAT', padX, y, leftMaxW);
 
     y += eyebrowGap;
     ctx.fillStyle = '#1A1918';
-    ctx.font = `800 ${Math.round(33 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `800 ${Math.round(42 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.fillText(item.code, padX, y, leftMaxW);
 
     y += codeGap;
     ctx.fillStyle = '#56524C';
-    ctx.font = `500 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `500 ${Math.round(23 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.fillText(item.specLine || '', padX, y, W - padX * 2);
 
     y += specGap;
     const gap = Math.round(12 * s);
 
-    // HÀNG 1 (GỌN): GIÁ KÍCH CẦU & CT NHÀ ĐẸP
+    // HÀNG 1: GIÁ KÍCH CẦU & CT NHÀ ĐẸP (+2 size)
     if (hasPromoRow) {
       const pW = Math.floor((W - padX * 2 - gap * (promoPills.length - 1)) / promoPills.length);
       promoPills.forEach((pl, idx) => {
@@ -451,24 +451,25 @@ const DT_EXPORT = (() => {
         ctx.stroke();
 
         ctx.fillStyle = pl.tone === 'kc' ? '#FDE9B8' : '#8B6922';
-        ctx.font = `800 ${Math.round(13.5 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.label, px + Math.round(15 * s), y + Math.round(11 * s), pW - Math.round(30 * s));
+        ctx.font = `800 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.label, px + Math.round(16 * s), y + Math.round(12 * s), pW - Math.round(32 * s));
 
         ctx.fillStyle = pl.tone === 'kc' ? '#FFFFFF' : '#1A1918';
-        ctx.font = `800 ${Math.round(27 * s)}px "Montserrat", Arial, sans-serif`;
-        const valX = px + Math.round(15 * s);
-        const valY = y + Math.round(32 * s);
-        ctx.fillText(pl.val, valX, valY, pW - Math.round(30 * s));
+        ctx.font = `800 ${Math.round(35 * s)}px "Montserrat", Arial, sans-serif`;
+        const valX = px + Math.round(16 * s);
+        const valY = y + Math.round(40 * s);
+        const valMaxW = pl.sub ? Math.round(pW * 0.56) : (pW - Math.round(32 * s));
+        ctx.fillText(pl.val, valX, valY, valMaxW);
 
         if (pl.sub) {
-          const valW = ctx.measureText(pl.val).width;
-          ctx.fillStyle = pl.tone === 'kc' ? 'rgba(255,255,255,0.88)' : '#56524C';
-          ctx.font = `600 ${Math.round(14 * s)}px "Montserrat", Arial, sans-serif`;
-          if (promoPills.length === 1 && valX + valW + Math.round(16 * s) < px + pW - Math.round(160 * s)) {
-            ctx.fillText('·  ' + pl.sub, valX + valW + Math.round(14 * s), valY + Math.round(10 * s));
+          const valW = Math.min(ctx.measureText(pl.val).width, valMaxW);
+          ctx.fillStyle = pl.tone === 'kc' ? 'rgba(255,255,255,0.92)' : '#56524C';
+          ctx.font = `600 ${Math.round(18.5 * s)}px "Montserrat", Arial, sans-serif`;
+          if (promoPills.length === 1 && valX + valW + Math.round(18 * s) < px + pW - Math.round(210 * s)) {
+            ctx.fillText('·  ' + pl.sub, valX + valW + Math.round(16 * s), valY + Math.round(13 * s), px + pW - Math.round(16 * s) - (valX + valW + Math.round(16 * s)));
           } else {
             ctx.textAlign = 'right';
-            ctx.fillText(pl.sub, px + pW - Math.round(15 * s), valY + Math.round(10 * s), pW * 0.45);
+            ctx.fillText(pl.sub, px + pW - Math.round(16 * s), valY + Math.round(13 * s), Math.round(pW * 0.40));
             ctx.textAlign = 'left';
           }
         }
@@ -476,7 +477,7 @@ const DT_EXPORT = (() => {
       y += promoH + betweenRowsGap;
     }
 
-    // HÀNG 2 (GỌN): NHẬN TẠI KHO / ĐI GIAO / NIÊM YẾT (KHÔNG GẠCH NGANG)
+    // HÀNG 2: NHẬN TẠI KHO / ĐI GIAO / NIÊM YẾT (+2 size, KHÔNG gạch ngang)
     if (hasBaseRow) {
       const bW = Math.floor((W - padX * 2 - gap * (basePills.length - 1)) / basePills.length);
       basePills.forEach((pl, idx) => {
@@ -495,24 +496,24 @@ const DT_EXPORT = (() => {
           ctx.strokeStyle = '#E4DFD5';
         }
         ctx.lineWidth = Math.max(1, Math.round(1.3 * s));
-        roundRect(ctx, px, y, bW, baseH, Math.round(9 * s));
+        roundRect(ctx, px, y, bW, baseH, Math.round(10 * s));
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#6B675F';
-        ctx.font = `700 ${Math.round(12.5 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.label, px + Math.round(14 * s), y + Math.round(11 * s), bW - Math.round(28 * s));
+        ctx.font = `700 ${Math.round(16.5 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.label, px + Math.round(14 * s), y + Math.round(12 * s), bW - Math.round(28 * s));
 
         const valColor = (pl.tone === 'brand' || pl.tone === 'brandSoft') ? '#C4161C'
                        : (pl.tone === 'green' ? '#176B45' : '#1A1918');
         ctx.fillStyle = valColor;
-        ctx.font = `800 ${Math.round(23 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.val, px + Math.round(14 * s), y + Math.round(31 * s), bW - Math.round(28 * s));
+        ctx.font = `800 ${Math.round(30 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.val, px + Math.round(14 * s), y + Math.round(38 * s), bW - Math.round(28 * s));
       });
       y += baseH;
     }
 
-    // Thanh chữ ký sát gọn phía dưới (không dư khoảng trống)
+    // Thanh chữ ký sát gọn phía dưới (+2 size)
     const footLineY = y + preFootGap;
     ctx.strokeStyle = '#E4DFD5';
     ctx.lineWidth = Math.max(1, Math.round(1 * s));
@@ -522,15 +523,15 @@ const DT_EXPORT = (() => {
     ctx.stroke();
 
     ctx.fillStyle = '#4A4640';
-    ctx.font = `600 ${Math.round(16.5 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `600 ${Math.round(21 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.textBaseline = 'middle';
     const sigText = opts.signature ? opts.signature : 'ĐỒNG TÂM BÁO GIÁ · Hotline 0798912909';
-    ctx.fillText(sigText, padX, footLineY + sigBarH / 2, W - padX * 2 - Math.round(190 * s));
+    ctx.fillText(sigText, padX, footLineY + sigBarH / 2, W - padX * 2 - Math.round(230 * s));
 
-    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V3.2';
+    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V3.3';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8A857C';
-    ctx.font = `600 ${Math.round(15 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `600 ${Math.round(19.5 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.fillText(dateStr, W - padX, footLineY + sigBarH / 2);
     ctx.textAlign = 'left';
 
@@ -538,6 +539,102 @@ const DT_EXPORT = (() => {
     canvas.width = 0; canvas.height = 0;
     const suffix = opts.mode === 'dl' ? '_DL' : (opts.mode === 'km' ? '_GiaTot' : '_NY');
     return { ...out, name: safeBaseName + suffix + '.jpg', allPills: [...promoPills, ...basePills] };
+  }
+
+  // ===== ĐÓNG GÓI ZIP THUẦN JS (KHÔNG NÉN — TẢI 1 FILE DUY NHẤT KHÔNG BỊ TRÌNH DUYỆT CHẶN) =====
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  async function buildZipBlob() {
+    if (!readyList.length) return null;
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (let i = 0; i < readyList.length; i++) {
+      const entry = readyList[i];
+      const nameBytes = enc.encode(entry.name);
+      const dataBuf = await entry.blob.arrayBuffer();
+      const data = new Uint8Array(dataBuf);
+      const crc = crc32(data);
+      const size = data.length;
+
+      // Local File Header (30 bytes + name)
+      const lh = new ArrayBuffer(30 + nameBytes.length);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0, true);
+      lv.setUint16(8, 0, true); // Store
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+
+      parts.push(new Uint8Array(lh), data);
+
+      // Central Directory Header (46 bytes + name)
+      const ch = new ArrayBuffer(46 + nameBytes.length);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+
+      central.push(new Uint8Array(ch));
+      offset += lh.byteLength + size;
+    }
+
+    const cdStart = offset;
+    let cdSize = 0;
+    central.forEach(c => { parts.push(c); cdSize += c.length; });
+
+    // End of Central Directory (22 bytes)
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, readyList.length, true);
+    ev.setUint16(10, readyList.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdStart, true);
+    ev.setUint16(20, 0, true);
+    parts.push(new Uint8Array(eocd));
+
+    return new Blob(parts, { type: 'application/zip' });
   }
 
   function clearReady() {
@@ -599,5 +696,5 @@ const DT_EXPORT = (() => {
   function getReadyList() { return readyList; }
   function getReadyFiles() { return readyList.map(x => x.file); }
 
-  return { run, getReadyList, getReadyFiles, clearReady, lhUrl };
+  return { run, getReadyList, getReadyFiles, clearReady, lhUrl, buildZipBlob };
 })();

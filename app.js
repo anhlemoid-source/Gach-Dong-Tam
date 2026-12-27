@@ -1,6 +1,10 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.2 — APPLICATION LOGIC (app.js)
-// Hỗ trợ đầy đủ 8 ngành hàng: Gạch, Ngói, Gạch kính, Gạch Bông, TBVS, Keo, Bột ron, Sơn nước
+// ĐỒNG TÂM BÁO GIÁ V3.3 — APPLICATION LOGIC (app.js)
+// Nâng cấp V3.3:
+//  1. Khởi động tức thì (<0.05s) từ bộ nhớ đệm localStorage + đồng bộ ngầm bằng JSONP GET
+//  2. Lazy rendering từng tab (tabDirty) giúp cuộn và mở trang siêu mượt trên điện thoại
+//  3. Sửa triệt để lỗi Lưu ảnh / Lưu tất cả trên iPhone (Safari & Zalo), Android & Máy tính (+ Tải .ZIP)
+//  4. Đồng bộ tăng cỡ chữ app +1 size và ảnh xuất ra +2 size
 // ============================================================================
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbwpwJGYPM6i4UimJ_Ne8GBHl9nCL3bmHohJDlVc2q9a3z5ugecAQaiUBXrOHXoJdQdW/exec';
@@ -10,12 +14,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwpwJGYPM6i4UimJ_Ne8GBH
 // ============================================================================
 function dtLogoSVG(size) {
   if (size === 'lg') {
-    return `<svg class="dt-logo-svg" width="210" height="68" viewBox="0 0 240 78" aria-label="DONGTAM">
+    return `<svg class="dt-logo-svg" width="220" height="72" viewBox="0 0 240 78" aria-label="DONGTAM">
       <text x="120" y="39" text-anchor="middle" fill="#9E1B22" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="1">DONGTAM</text>
       <text x="120" y="64" text-anchor="middle" fill="#8A94A6" font-family="Montserrat,Arial,sans-serif" font-weight="500" font-style="italic" font-size="16">Vì cuộc sống tươi đẹp</text>
     </svg>`;
   }
-  return `<svg class="dt-logo-svg" width="30" height="30" viewBox="0 0 36 36" aria-label="DT">
+  return `<svg class="dt-logo-svg" width="32" height="32" viewBox="0 0 36 36" aria-label="DT">
     <rect x="1" y="1" width="34" height="34" rx="8" fill="#FDF2F2" stroke="#C8A258" stroke-width="1.2"/>
     <text x="17.5" y="23.5" text-anchor="middle" fill="#9E1B22" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-style="italic" font-size="16">DT</text>
   </svg>`;
@@ -75,7 +79,7 @@ function hydrateIcons() {
 }
 
 // ============================================================================
-// TRẠNG THÁI ỨNG DỤNG
+// TRẠNG THÁI ỨNG DỤNG & LAZY TAB RENDERING
 // ============================================================================
 const el = id => document.getElementById(id);
 let authToken = localStorage.getItem('dt_v8_token') || '';
@@ -92,13 +96,23 @@ let keoList = [];
 let ronList = [];
 let sonList = [];
 
-let cart = JSON.parse(localStorage.getItem('dt_v8_cart') || '[]');
-let gioAnh = JSON.parse(localStorage.getItem('dt_v8_ga') || '[]');
-let favSet = new Set(JSON.parse(localStorage.getItem('dt_v8_fav') || '[]'));
+let cart = [];
+let gioAnh = [];
+let favSet = new Set();
+try { cart = JSON.parse(localStorage.getItem('dt_v8_cart') || '[]'); } catch (e) {}
+try { gioAnh = JSON.parse(localStorage.getItem('dt_v8_ga') || '[]'); } catch (e) {}
+try { favSet = new Set(JSON.parse(localStorage.getItem('dt_v8_fav') || '[]')); } catch (e) {}
 
 let gaMode = localStorage.getItem('dt_v8_gamode') || 'dl';
 let gaQual = localStorage.getItem('dt_v8_gaqual') || 'std';
 let consultantSig = localStorage.getItem('dt_v8_sig') || '';
+
+let curTab = 'home';
+let tabDirty = {
+  home: true, gach: true, ngoi: true, kinh: true,
+  gachbong: true, tbvs: true, keo: true, ron: true,
+  son: true, sale: true, order: true
+};
 
 let curNganh = 'all';
 let curSize = 'all';
@@ -112,7 +126,7 @@ let tbFilter = 'all';
 let ronFilter = 'all';
 let sonFilter = 'all';
 let curPage = 0;
-const PAGE_SIZE = 36;
+const PAGE_SIZE = 32;
 
 let curItem = null; // { type, raw }
 let curSelectedPrice = 0;
@@ -120,14 +134,14 @@ let curSelectedPriceLabel = '';
 let dpUnit = 'm2';
 
 // ============================================================================
-// TIỆN ÍCH CHUNG
+// TIỆN ÍCH CHUNG & NHẬN DIỆN THIẾT BỊ
 // ============================================================================
 function toast(msg, ms) {
   const t = el('toast');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => { t.style.display = 'none'; }, ms || 2800);
+  t._tm = setTimeout(() => { t.style.display = 'none'; }, ms || 3000);
 }
 
 function esc(s) {
@@ -187,11 +201,20 @@ function guessSonUnit(qc) {
   return 'lon';
 }
 
+function isIOS() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isZaloWebView() {
+  return /Zalo/i.test(navigator.userAgent || '');
+}
+
 function getDeviceInfo() {
   const ua = navigator.userAgent || '';
   const isMob = /Mobi|Android|iPhone|iPad/i.test(ua);
-  const os = /iPhone|iPad/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Khác';
-  return (isMob ? 'Mobile' : 'Desktop') + ' · ' + os;
+  const os = isIOS() ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Khác';
+  return (isMob ? 'Mobile' : 'Desktop') + ' · ' + os + (isZaloWebView() ? ' (Zalo)' : '');
 }
 
 async function apiPost(body) {
@@ -204,8 +227,86 @@ async function apiPost(body) {
   return res.json();
 }
 
+// Gọi JSONP GET siêu nhanh, không dính CORS preflight trên Safari/Zalo
+function fetchJSONP(url, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'dtCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+    let done = false;
+    const sc = document.createElement('script');
+    const clean = () => {
+      done = true;
+      clearTimeout(tm);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (sc.parentNode) sc.parentNode.removeChild(sc);
+    };
+    const tm = setTimeout(() => { if (!done) { clean(); reject(new Error('timeout')); } }, timeoutMs || 12000);
+    window[cbName] = data => { if (!done) { clean(); resolve(data); } };
+    sc.onerror = () => { if (!done) { clean(); reject(new Error('jsonp_err')); } };
+    sc.async = true;
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+    document.head.appendChild(sc);
+  });
+}
+
 function copyText(txt, msg) {
   navigator.clipboard.writeText(txt).then(() => toast(msg || 'Đã sao chép!')).catch(() => toast('Không thể sao chép tự động.'));
+}
+
+// ============================================================================
+// CACHE TỨC THÌ TRONG LOCALSTORAGE (KHÓA THEO TỪNG TOKEN ĐĂNG NHẬP)
+// ============================================================================
+function cacheKeyForToken(tk) {
+  const prefix = String(tk || '').slice(0, 12);
+  return 'dt_v33_cache_' + prefix;
+}
+
+function saveDataCache(res) {
+  if (!authToken || !res) return;
+  try {
+    // Dọn các bản cache cũ của token khác để không đầy bộ nhớ
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('dt_v33_cache_') && k !== cacheKeyForToken(authToken)) {
+        localStorage.removeItem(k);
+      }
+    });
+    const packed = {
+      savedAt: Date.now(),
+      user: res.user,
+      permissions: res.permissions,
+      lastStockUpdate: res.lastStockUpdate || '',
+      San_Pham: res.San_Pham || [],
+      Ngoi: res.Ngoi || [],
+      Gach_Kinh: res.Gach_Kinh || [],
+      Gach_Bong: res.Gach_Bong || [],
+      Thiet_Bi_Ve_Sinh: res.Thiet_Bi_Ve_Sinh || [],
+      Keo_Dan_Gach: res.Keo_Dan_Gach || [],
+      Bot_Cha_Ron: res.Bot_Cha_Ron || [],
+      Son_Nuoc: res.Son_Nuoc || []
+    };
+    localStorage.setItem(cacheKeyForToken(authToken), JSON.stringify(packed));
+  } catch (e) {}
+}
+
+function clearDataCache() {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('dt_v33_cache_')) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+}
+
+function hydrateFromCache() {
+  if (!authToken) return false;
+  try {
+    const raw = localStorage.getItem(cacheKeyForToken(authToken));
+    if (!raw) return false;
+    const cached = JSON.parse(raw);
+    if (!cached || !Array.isArray(cached.San_Pham) || !cached.San_Pham.length) return false;
+    applyDataPayload(cached, true);
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 // ============================================================================
@@ -240,7 +341,7 @@ async function handleLoginSubmit(ev) {
       errBox.style.display = 'block';
     }
   } catch (e) {
-    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v3.2.gs.';
+    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v3.3.gs.';
     errBox.style.display = 'block';
   } finally {
     btn.disabled = false;
@@ -268,6 +369,7 @@ async function handleLogout() {
   const tk = authToken;
   authToken = '';
   localStorage.removeItem('dt_v8_token');
+  clearDataCache();
   curUser = null;
   products = []; ngoiList = []; kinhList = [];
   gachBongList = []; tbvsList = []; keoList = []; ronList = []; sonList = [];
@@ -281,7 +383,7 @@ function applyRoleUI() {
   chip.className = 'role-chip ' + (curPerms.role === 'ADMIN' ? 'is-admin' : curPerms.role === 'KINH_DOANH' ? 'is-sales' : 'is-dealer');
   el('role-chip-text').textContent = `${curUser.fullName} · ${curPerms.roleLabel}`;
 
-  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V3.2 · ${curPerms.roleLabel.toUpperCase()}`;
+  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V3.3 · ${curPerms.roleLabel.toUpperCase()}`;
   el('hero-greeting').textContent = `Xin chào, ${curUser.fullName}`;
   el('hero-sub').textContent = curPerms.canSeeStock
     ? 'Toàn quyền tra cứu giá bán 8 ngành hàng, giá Kích cầu, CT Nhà Đẹp, tồn kho 3 kho (Long An, Tân Kiên, Bình Dương) & xuất ảnh báo giá.'
@@ -295,233 +397,267 @@ function applyRoleUI() {
 }
 
 // ============================================================================
-// TẢI DỮ LIỆU 8 NGÀNH HÀNG TỪ WEBAPI_V3.2
+// XỬ LÝ PAYLOAD 8 NGÀNH HÀNG + ĐỒNG BỘ NGẦM SIÊU NHANH
 // ============================================================================
-async function loadData(showMsg) {
+function markAllTabsDirty() {
+  Object.keys(tabDirty).forEach(k => { tabDirty[k] = true; });
+}
+
+function renderCurrentTabOnly() {
+  if (!tabDirty[curTab]) return;
+  if (curTab === 'home') buildHome();
+  else if (curTab === 'gach') renderGach();
+  else if (curTab === 'ngoi') renderNgoi();
+  else if (curTab === 'kinh') renderKinh();
+  else if (curTab === 'gachbong') { buildGachBongChips(); renderGachBong(); }
+  else if (curTab === 'tbvs') { buildTBVSChips(); renderTBVS(); }
+  else if (curTab === 'keo') renderKeo();
+  else if (curTab === 'ron') renderRon();
+  else if (curTab === 'son') { buildSonChips(); renderSon(); }
+  else if (curTab === 'sale') renderSale();
+  else if (curTab === 'order') renderOrder();
+  tabDirty[curTab] = false;
+}
+
+function applyDataPayload(res, isFromLocalCache) {
+  if (res.user) curUser = res.user;
+  if (res.permissions) curPerms = res.permissions;
+  lastStockUpdate = res.lastStockUpdate || '';
+  applyRoleUI();
+
+  // 1. Gạch Ceramic & Porcelain
+  products = (res.San_Pham || []).map(r => {
+    const ma = String(pickField(r, ['Ma_Gach', 'Ma_SP'])).trim();
+    if (!ma) return null;
+    const m2 = num(pickField(r, ['M2_Moi_Thung'])) || 1;
+    const giaM2 = num(pickField(r, ['Gia_Niem_Yet_M2']));
+    const giaTh = num(pickField(r, ['Gia_Niem_Yet_Thung'])) || (giaM2 > 0 ? Math.round(giaM2 * m2) : 0);
+    const giaKC = num(pickField(r, ['Gia_Khuyen_Mai_KC', 'Gia_Kich_Cau', 'Gia_Khuyen_Mai_M2']));
+    const giaND = num(pickField(r, ['Gia_Khuyen_Mai_Nha_Dep', 'Gia_Nha_Dep', 'CT_Nha_Dep']));
+    const promos = [giaKC, giaND].filter(x => x > 0);
+    const giaKM = promos.length ? Math.min(...promos) : 0;
+    const giaTaiKho = num(pickField(r, ['Gia_Tai_Kho']));
+    const giaDiGiao = num(pickField(r, ['Gia_Di_Giao']));
+    const hasStockCol = curPerms.canSeeStock && (r.Ton_Kho !== undefined && r.Ton_Kho !== '');
+    return {
+      ma,
+      sap: String(pickField(r, ['Ma_SAP'])).trim(),
+      kt: String(pickField(r, ['Kich_Thuoc'])).trim(),
+      cn: String(pickField(r, ['Can_Nang'])).trim(),
+      kg: num(pickField(r, ['Can_Nang'])),
+      nh: String(pickField(r, ['Nganh_Hang'])).trim(),
+      qc: String(pickField(r, ['Quy_Cach'])).trim(),
+      m2,
+      bm: String(pickField(r, ['Be_Mat_Tinh_Nang'])).trim(),
+      giaM2, giaTh, giaKC, giaND, giaKM, giaTaiKho, giaDiGiao,
+      hasPromo: giaKC > 0 || giaND > 0,
+      img: String(pickField(r, ['Link_Anh'])).trim(),
+      face: String(pickField(r, ['So_Face', 'So_face', 'SO_FACE'])).trim(),
+      faceLabel: fmtFace(pickField(r, ['So_Face', 'So_face', 'SO_FACE'])),
+      tonKho: hasStockCol ? num(r.Ton_Kho) : null,
+      capNhatTon: curPerms.canSeeStock ? String(r.Cap_Nhat_Ton || '').trim() : '',
+      tinhTrangSX: curPerms.canSeeStock ? String(pickField(r, ['San_Xuat', 'Tinh_Trang_San_Xuat'])).trim() : ''
+    };
+  }).filter(Boolean);
+
+  // 2. Ngói màu
+  ngoiList = (res.Ngoi || []).map((r, i) => {
+    const code = String(pickField(r, ['Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
+    if (!code) return null;
+    const ten = String(pickField(r, ['Ten_SP', 'Ma_SP'])).trim();
+    const mau = String(pickField(r, ['Mau_Sac'])).trim();
+    return {
+      id: code + '_' + i,
+      ma: code,
+      ten: mau && !ten.includes(mau) ? `${ten} ${code !== ten ? code + ' · ' : '· '}${mau}` : ten,
+      pl: String(pickField(r, ['Phan_Loai', 'Nhom'])).trim() || 'Ngói màu',
+      qc: String(pickField(r, ['Quy_Cach_mm', 'Quy_Cach', 'Kich_Thuoc'])).trim(),
+      vt: num(pickField(r, ['Vien_Moi_Thung', 'Vien_Thung', 'SL_Thung'])) || 6,
+      gv: num(pickField(r, ['Gia_Le_Vien_VAT', 'Gia_Niem_Yet_Vien', 'Gia_Niem_Yet'])),
+      gt: num(pickField(r, ['Gia_Le_Thung_VAT', 'Gia_Niem_Yet_Thung'])),
+      giaTaiKho: num(pickField(r, ['DL_Kho_Tu_1500', 'DL_Kho_Duoi_1500', 'Gia_Tai_Kho', 'Gia_Dai_Ly_Kho'])),
+      giaDiGiao: num(pickField(r, ['DL_Giao_Tu_1500', 'DL_Giao_Duoi_1500', 'Gia_Di_Giao', 'Gia_Dai_Ly_Giao'])),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 3. Gạch kính
+  kinhList = (res.Gach_Kinh || []).map((r, i) => {
+    const code = String(pickField(r, ['Ma_Hang', 'Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
+    if (!code) return null;
+    return {
+      id: 'gk_' + code + '_' + i,
+      ma: code,
+      ten: 'Gạch kính ' + code,
+      qc: String(pickField(r, ['Quy_Cach_cm', 'Quy_Cach', 'Kich_Thuoc'])).trim() || '19×19×9.5 cm',
+      vt: num(pickField(r, ['Vien_Moi_Thung', 'Vien_Thung'])) || 16,
+      gt: num(pickField(r, ['Gia_Le_Thung_VAT', 'Gia_Niem_Yet_Thung', 'Gia_Niem_Yet'])),
+      gv: num(pickField(r, ['Gia_Le_Vien_VAT', 'Gia_Niem_Yet_Vien'])),
+      giaTaiKho: num(pickField(r, ['DL_Kho_Tu_50', 'DL_Kho_21_49', 'DL_Kho_Duoi_20', 'Gia_Tai_Kho'])),
+      giaDiGiao: num(pickField(r, ['DL_Giao_Tu_50', 'DL_Giao_21_49', 'DL_Giao_Duoi_20', 'Gia_Di_Giao'])),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 4. Gạch Bông
+  gachBongList = (res.Gach_Bong || []).map((r, i) => {
+    const ten = String(pickField(r, ['Ten_SP'])).trim();
+    if (!ten) return null;
+    const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Gạch bông';
+    const qc = String(pickField(r, ['Quy_Cach_mm', 'Quy_Cach'])).trim();
+    return {
+      id: 'gb_' + i,
+      pl,
+      ten: `${pl} · ${ten}`,
+      shortTen: ten,
+      qc: qc ? qc + ' mm' : '',
+      vienM2: num(pickField(r, ['Vien_Moi_M2'])),
+      giaM2: num(pickField(r, ['Gia_Niem_Yet_M2'])),
+      giaTaiKho: num(pickField(r, ['Gia_Tai_Kho_M2'])),
+      giaDiGiao: num(pickField(r, ['Gia_Di_Giao_M2'])),
+      note: String(pickField(r, ['Ghi_Chu'])).trim(),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 5. Thiết bị vệ sinh
+  tbvsList = (res.Thiet_Bi_Ve_Sinh || []).map((r, i) => {
+    const ten = String(pickField(r, ['Ten_SP'])).trim();
+    if (!ten) return null;
+    const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Thiết bị vệ sinh';
+    const ma = String(pickField(r, ['Ma_Hang'])).trim();
+    const dvt = String(pickField(r, ['DVT'])).trim() || 'Bộ';
+    return {
+      id: 'tb_' + i,
+      pl,
+      ten,
+      ma,
+      dvt,
+      giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+      giaTaiKho: num(pickField(r, ['Gia_Tai_Kho'])),
+      giaDiGiao: num(pickField(r, ['Gia_Di_Giao'])),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 6. Keo dán gạch
+  keoList = (res.Keo_Dan_Gach || []).map((r, i) => {
+    const ten = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
+    if (!ten) return null;
+    return {
+      id: 'keo_' + i,
+      ten,
+      ma: String(pickField(r, ['Ma_SP'])).trim(),
+      qc: String(pickField(r, ['Quy_Cach'])).trim() || '25 kg',
+      giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+      khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
+      khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
+      giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
+      giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 7. Bột chà ron
+  ronList = (res.Bot_Cha_Ron || []).map((r, i) => {
+    const sp = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
+    if (!sp) return null;
+    const maMau = String(pickField(r, ['Ma_Mau'])).trim();
+    const qc = String(pickField(r, ['Quy_Cach'])).trim();
+    return {
+      id: 'ron_' + i,
+      sp,
+      maMau,
+      ten: `${sp} (${qc})`,
+      qc,
+      giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+      khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
+      khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
+      giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
+      giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  // 8. Sơn nước & Phụ gia sơn
+  sonList = (res.Son_Nuoc || []).map((r, i) => {
+    const ten = String(pickField(r, ['Ten_SP'])).trim();
+    if (!ten) return null;
+    const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Sơn nước';
+    const dong = String(pickField(r, ['Dong_SP'])).trim();
+    const base = String(pickField(r, ['Loai_Base'])).trim();
+    const ma = String(pickField(r, ['Ma_SP'])).trim();
+    const qc = String(pickField(r, ['Quy_Cach'])).trim();
+    return {
+      id: 'son_' + i,
+      pl,
+      dong,
+      ten,
+      base,
+      ma,
+      qc,
+      dvt: guessSonUnit(qc),
+      giaNY: num(pickField(r, ['Gia_Niem_Yet_VAT8', 'Gia_Niem_Yet'])),
+      giaC1: num(pickField(r, ['Gia_NPP_C1_Kho_VAT10', 'Gia_Tai_Kho'])),
+      uuDiem: String(pickField(r, ['Uu_Diem_Ghi_Chu'])).trim(),
+      img: String(pickField(r, ['Link_Anh'])).trim()
+    };
+  }).filter(Boolean);
+
+  const totalAll = products.length + ngoiList.length + kinhList.length + gachBongList.length + tbvsList.length + keoList.length + ronList.length + sonList.length;
+  el('sync-status').textContent = `8 ngành · ${totalAll} sản phẩm${isFromLocalCache ? ' · ⚡' : ' · ✓'}`;
+  if (curPerms.canSeeStock && lastStockUpdate) {
+    el('stock-ts-meta').style.display = 'inline';
+    el('stock-ts-meta').textContent = `Kho 3 nhà máy: ${lastStockUpdate}`;
+  } else {
+    el('stock-ts-meta').style.display = 'none';
+  }
+
+  buildSizeOptions();
+  updCounts();
+  markAllTabsDirty();
+  renderCurrentTabOnly();
+}
+
+async function loadData(isManual) {
   if (!authToken) { showLogin(''); return; }
-  el('sync-status').textContent = 'Đang đồng bộ dữ liệu...';
+  const hasLoadedUI = products.length > 0;
+  if (isManual) toast('Đang cập nhật dữ liệu mới từ Google Sheets...');
+  if (!hasLoadedUI) el('sync-status').textContent = 'Đang kết nối dữ liệu...';
+
   try {
-    const res = await apiPost({ action: 'getData', token: authToken });
+    let res = null;
+    const qs = `?action=getData&token=${encodeURIComponent(authToken)}${isManual ? '&force=1&t=' + Date.now() : ''}`;
+
+    // Ưu tiên 1: JSONP GET (nhanh & ổn định trên Zalo / Safari iOS, dùng CacheService máy chủ)
+    try {
+      res = await fetchJSONP(API_URL + qs, 11000);
+    } catch (e1) {}
+
+    // Dự phòng 2: POST JSON
+    if (!res || !res.status) {
+      res = await apiPost({ action: 'getData', token: authToken, force: Boolean(isManual) });
+    }
+
     if (res.status === 'UNAUTHORIZED') {
       authToken = '';
       localStorage.removeItem('dt_v8_token');
+      clearDataCache();
       showLogin('Phiên đăng nhập đã hết hạn hoặc tài khoản bị tạm khóa.');
       return;
     }
     if (res.status !== 'OK') throw new Error(res.message || 'Lỗi tải dữ liệu');
 
-    curUser = res.user;
-    curPerms = res.permissions;
-    lastStockUpdate = res.lastStockUpdate || '';
-    applyRoleUI();
-
-    // 1. Gạch Ceramic & Porcelain
-    products = (res.San_Pham || []).map(r => {
-      const ma = String(pickField(r, ['Ma_Gach', 'Ma_SP'])).trim();
-      if (!ma) return null;
-      const m2 = num(pickField(r, ['M2_Moi_Thung'])) || 1;
-      const giaM2 = num(pickField(r, ['Gia_Niem_Yet_M2']));
-      const giaTh = num(pickField(r, ['Gia_Niem_Yet_Thung'])) || (giaM2 > 0 ? Math.round(giaM2 * m2) : 0);
-      const giaKC = num(pickField(r, ['Gia_Khuyen_Mai_KC', 'Gia_Kich_Cau', 'Gia_Khuyen_Mai_M2']));
-      const giaND = num(pickField(r, ['Gia_Khuyen_Mai_Nha_Dep', 'Gia_Nha_Dep', 'CT_Nha_Dep']));
-      const promos = [giaKC, giaND].filter(x => x > 0);
-      const giaKM = promos.length ? Math.min(...promos) : 0;
-      const giaTaiKho = num(pickField(r, ['Gia_Tai_Kho']));
-      const giaDiGiao = num(pickField(r, ['Gia_Di_Giao']));
-      const hasStockCol = curPerms.canSeeStock && (r.Ton_Kho !== undefined && r.Ton_Kho !== '');
-      return {
-        ma,
-        sap: String(pickField(r, ['Ma_SAP'])).trim(),
-        kt: String(pickField(r, ['Kich_Thuoc'])).trim(),
-        cn: String(pickField(r, ['Can_Nang'])).trim(),
-        kg: num(pickField(r, ['Can_Nang'])),
-        nh: String(pickField(r, ['Nganh_Hang'])).trim(),
-        qc: String(pickField(r, ['Quy_Cach'])).trim(),
-        m2,
-        bm: String(pickField(r, ['Be_Mat_Tinh_Nang'])).trim(),
-        giaM2, giaTh, giaKC, giaND, giaKM, giaTaiKho, giaDiGiao,
-        hasPromo: giaKC > 0 || giaND > 0,
-        img: String(pickField(r, ['Link_Anh'])).trim(),
-        face: String(pickField(r, ['So_Face', 'So_face', 'SO_FACE'])).trim(),
-        faceLabel: fmtFace(pickField(r, ['So_Face', 'So_face', 'SO_FACE'])),
-        tonKho: hasStockCol ? num(r.Ton_Kho) : null,
-        capNhatTon: curPerms.canSeeStock ? String(r.Cap_Nhat_Ton || '').trim() : '',
-        tinhTrangSX: curPerms.canSeeStock ? String(pickField(r, ['San_Xuat', 'Tinh_Trang_San_Xuat'])).trim() : ''
-      };
-    }).filter(Boolean);
-
-    // 2. Ngói màu
-    ngoiList = (res.Ngoi || []).map((r, i) => {
-      const code = String(pickField(r, ['Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
-      if (!code) return null;
-      const ten = String(pickField(r, ['Ten_SP', 'Ma_SP'])).trim();
-      const mau = String(pickField(r, ['Mau_Sac'])).trim();
-      return {
-        id: code + '_' + i,
-        ma: code,
-        ten: mau && !ten.includes(mau) ? `${ten} ${code !== ten ? code + ' · ' : '· '}${mau}` : ten,
-        pl: String(pickField(r, ['Phan_Loai', 'Nhom'])).trim() || 'Ngói màu',
-        qc: String(pickField(r, ['Quy_Cach_mm', 'Quy_Cach', 'Kich_Thuoc'])).trim(),
-        vt: num(pickField(r, ['Vien_Moi_Thung', 'Vien_Thung', 'SL_Thung'])) || 6,
-        gv: num(pickField(r, ['Gia_Le_Vien_VAT', 'Gia_Niem_Yet_Vien', 'Gia_Niem_Yet'])),
-        gt: num(pickField(r, ['Gia_Le_Thung_VAT', 'Gia_Niem_Yet_Thung'])),
-        giaTaiKho: num(pickField(r, ['DL_Kho_Tu_1500', 'DL_Kho_Duoi_1500', 'Gia_Tai_Kho', 'Gia_Dai_Ly_Kho'])),
-        giaDiGiao: num(pickField(r, ['DL_Giao_Tu_1500', 'DL_Giao_Duoi_1500', 'Gia_Di_Giao', 'Gia_Dai_Ly_Giao'])),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 3. Gạch kính
-    kinhList = (res.Gach_Kinh || []).map((r, i) => {
-      const code = String(pickField(r, ['Ma_Hang', 'Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
-      if (!code) return null;
-      return {
-        id: 'gk_' + code + '_' + i,
-        ma: code,
-        ten: 'Gạch kính ' + code,
-        qc: String(pickField(r, ['Quy_Cach_cm', 'Quy_Cach', 'Kich_Thuoc'])).trim() || '19×19×9.5 cm',
-        vt: num(pickField(r, ['Vien_Moi_Thung', 'Vien_Thung'])) || 16,
-        gt: num(pickField(r, ['Gia_Le_Thung_VAT', 'Gia_Niem_Yet_Thung', 'Gia_Niem_Yet'])),
-        gv: num(pickField(r, ['Gia_Le_Vien_VAT', 'Gia_Niem_Yet_Vien'])),
-        giaTaiKho: num(pickField(r, ['DL_Kho_Tu_50', 'DL_Kho_21_49', 'DL_Kho_Duoi_20', 'Gia_Tai_Kho'])),
-        giaDiGiao: num(pickField(r, ['DL_Giao_Tu_50', 'DL_Giao_21_49', 'DL_Giao_Duoi_20', 'Gia_Di_Giao'])),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 4. Gạch Bông (bỏ qua các dòng ghi chú có Ten_SP rỗng)
-    gachBongList = (res.Gach_Bong || []).map((r, i) => {
-      const ten = String(pickField(r, ['Ten_SP'])).trim();
-      if (!ten) return null;
-      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Gạch bông';
-      const qc = String(pickField(r, ['Quy_Cach_mm', 'Quy_Cach'])).trim();
-      return {
-        id: 'gb_' + i,
-        pl,
-        ten: `${pl} · ${ten}`,
-        shortTen: ten,
-        qc: qc ? qc + ' mm' : '',
-        vienM2: num(pickField(r, ['Vien_Moi_M2'])),
-        giaM2: num(pickField(r, ['Gia_Niem_Yet_M2'])),
-        giaTaiKho: num(pickField(r, ['Gia_Tai_Kho_M2'])),
-        giaDiGiao: num(pickField(r, ['Gia_Di_Giao_M2'])),
-        note: String(pickField(r, ['Ghi_Chu'])).trim(),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 5. Thiết bị vệ sinh
-    tbvsList = (res.Thiet_Bi_Ve_Sinh || []).map((r, i) => {
-      const ten = String(pickField(r, ['Ten_SP'])).trim();
-      if (!ten) return null;
-      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Thiết bị vệ sinh';
-      const ma = String(pickField(r, ['Ma_Hang'])).trim();
-      const dvt = String(pickField(r, ['DVT'])).trim() || 'Bộ';
-      return {
-        id: 'tb_' + i,
-        pl,
-        ten,
-        ma,
-        dvt,
-        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
-        giaTaiKho: num(pickField(r, ['Gia_Tai_Kho'])),
-        giaDiGiao: num(pickField(r, ['Gia_Di_Giao'])),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 6. Keo dán gạch
-    keoList = (res.Keo_Dan_Gach || []).map((r, i) => {
-      const ten = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
-      if (!ten) return null;
-      return {
-        id: 'keo_' + i,
-        ten,
-        ma: String(pickField(r, ['Ma_SP'])).trim(),
-        qc: String(pickField(r, ['Quy_Cach'])).trim() || '25 kg',
-        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
-        khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
-        khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
-        giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
-        giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 7. Bột chà ron
-    ronList = (res.Bot_Cha_Ron || []).map((r, i) => {
-      const sp = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
-      if (!sp) return null;
-      const maMau = String(pickField(r, ['Ma_Mau'])).trim();
-      const qc = String(pickField(r, ['Quy_Cach'])).trim();
-      return {
-        id: 'ron_' + i,
-        sp,
-        maMau,
-        ten: `${sp} (${qc})`,
-        qc,
-        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
-        khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
-        khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
-        giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
-        giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    // 8. Sơn nước & Phụ gia sơn (bỏ qua dòng ghi chú có Ten_SP rỗng)
-    sonList = (res.Son_Nuoc || []).map((r, i) => {
-      const ten = String(pickField(r, ['Ten_SP'])).trim();
-      if (!ten) return null;
-      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Sơn nước';
-      const dong = String(pickField(r, ['Dong_SP'])).trim();
-      const base = String(pickField(r, ['Loai_Base'])).trim();
-      const ma = String(pickField(r, ['Ma_SP'])).trim();
-      const qc = String(pickField(r, ['Quy_Cach'])).trim();
-      return {
-        id: 'son_' + i,
-        pl,
-        dong,
-        ten,
-        base,
-        ma,
-        qc,
-        dvt: guessSonUnit(qc),
-        giaNY: num(pickField(r, ['Gia_Niem_Yet_VAT8', 'Gia_Niem_Yet'])),
-        giaC1: num(pickField(r, ['Gia_NPP_C1_Kho_VAT10', 'Gia_Tai_Kho'])),
-        uuDiem: String(pickField(r, ['Uu_Diem_Ghi_Chu'])).trim(),
-        img: String(pickField(r, ['Link_Anh'])).trim()
-      };
-    }).filter(Boolean);
-
-    const totalAll = products.length + ngoiList.length + kinhList.length + gachBongList.length + tbvsList.length + keoList.length + ronList.length + sonList.length;
-    el('sync-status').textContent = `8 ngành · ${totalAll} sản phẩm`;
-    if (curPerms.canSeeStock && lastStockUpdate) {
-      el('stock-ts-meta').style.display = 'inline';
-      el('stock-ts-meta').textContent = `Kho 3 nhà máy: ${lastStockUpdate}`;
-    } else {
-      el('stock-ts-meta').style.display = 'none';
-    }
-
-    buildHome();
-    buildSizeOptions();
-    buildGachBongChips();
-    buildTBVSChips();
-    buildSonChips();
-    renderGach();
-    renderNgoi();
-    renderKinh();
-    renderGachBong();
-    renderTBVS();
-    renderKeo();
-    renderRon();
-    renderSon();
-    renderSale();
-    updCounts();
-    if (showMsg) toast('Đã đồng bộ đầy đủ 8 ngành hàng mới nhất!');
+    saveDataCache(res);
+    applyDataPayload(res, false);
+    if (isManual) toast('Đã cập nhật dữ liệu 8 ngành hàng mới nhất!');
   } catch (e) {
-    el('sync-status').textContent = 'Lỗi đồng bộ dữ liệu';
-    toast('Không tải được dữ liệu: ' + e.message);
+    if (hasLoadedUI) {
+      if (isManual) toast('Google phản hồi chậm, đang dùng dữ liệu đã lưu trên máy.');
+    } else {
+      el('sync-status').textContent = 'Lỗi đồng bộ dữ liệu';
+      toast('Không tải được dữ liệu: ' + e.message);
+    }
   }
 }
 
@@ -578,11 +714,14 @@ function buildHome() {
 
 function buildSizeOptions() {
   const sizes = [...new Set(products.map(p => p.kt).filter(Boolean))].sort();
+  const prev = el('sz-select').value || 'all';
   el('sz-select').innerHTML = '<option value="all">Mọi kích thước</option>' +
     sizes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  el('sz-select').value = sizes.includes(prev) ? prev : 'all';
 }
 
 function swTab(t) {
+  curTab = t;
   document.querySelectorAll('.tc').forEach(x => x.classList.remove('on'));
   const target = el('tab-' + t);
   if (target) target.classList.add('on');
@@ -592,7 +731,8 @@ function swTab(t) {
   ['home', 'gach', 'sale', 'ngoi', 'order'].forEach(k => el('bn-' + k)?.classList.toggle('on', k === t));
 
   el('sidebar').classList.remove('open');
-  if (t === 'order') renderOrder();
+  if (t === 'order') tabDirty.order = true;
+  renderCurrentTabOnly();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -605,6 +745,7 @@ function goGach(nganh, size) {
   onlyPromo = false;
   curPage = 0;
   el('sz-select').value = size;
+  tabDirty.gach = true;
   swTab('gach');
   syncFilters();
   renderGach();
@@ -619,6 +760,7 @@ function openPreset(type) {
   if (type === 'fav') {
     onlyFav = true;
     curNganh = 'all'; curSize = 'all'; curPage = 0;
+    tabDirty.gach = true;
     swTab('gach');
     el('sb-gach').classList.remove('on');
     el('sb-fav').classList.add('on');
@@ -682,7 +824,6 @@ function syncFilters() {
                                   stockFilter === 'in' ? 'Chỉ hàng còn kho' : 'Sẵn ≥ 50 thùng';
 }
 
-// Chỉ hiển thị tồn kho SAP cho Gạch (khi bằng 0 hiển thị "Liên hệ")
 function stockBadgeHTML(tonKho) {
   if (!curPerms.canSeeStock || tonKho === null || tonKho === undefined) return '';
   if (tonKho <= 0) return '<div class="stock-pill stock-out"><span class="dot"></span>Liên hệ</div>';
@@ -696,7 +837,6 @@ function bestUnitPrice(p) {
   return p.giaM2;
 }
 
-// 1. THẺ GẠCH: bỏ nhãn đỏ đè trên ảnh, gộp % giảm ngay trên thanh KÍCH CẦU / CT NHÀ ĐẸP, KHÔNG gạch giá niêm yết
 function gachCardHTML(p) {
   const picked = gioAnh.some(x => x.id === 'gach:' + p.ma);
   const faved = favSet.has(p.ma);
@@ -724,7 +864,7 @@ function gachCardHTML(p) {
   } else {
     priceBlock += `
       <div class="${p.hasPromo ? 'p-price-sub' : 'p-price-main'}">
-        ${p.hasPromo ? `<span>Niêm yết:</span><span>${fmt(p.giaM2)}/m²</span>` : `${fmt(p.giaM2)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/m²</span>`}
+        ${p.hasPromo ? `<span>Niêm yết:</span><span>${fmt(p.giaM2)}/m²</span>` : `${fmt(p.giaM2)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/m²</span>`}
       </div>`;
   }
 
@@ -737,7 +877,7 @@ function gachCardHTML(p) {
           <button class="mini-fab ${picked ? 'picked' : ''}" title="Thêm vào Giỏ ảnh" onclick="togglePick(event,'gach','${esc(p.ma)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
         </div>
         ${p.img
-          ? `<img src="${esc(DT_EXPORT.lhUrl(p.img, 540))}" loading="lazy" alt="${esc(p.ma)}" onerror="this.outerHTML='<div class=no-img>Chưa có ảnh</div>'">`
+          ? `<img src="${esc(DT_EXPORT.lhUrl(p.img, 420))}" loading="lazy" decoding="async" alt="${esc(p.ma)}" onerror="this.outerHTML='<div class=no-img>Chưa có ảnh</div>'">`
           : `<div class="no-img">${ic('tile')}<span>Chưa có ảnh</span></div>`}
       </div>
       <div class="p-body">
@@ -786,7 +926,6 @@ function renderGach() {
   el('pag').innerHTML = pagHtml;
 }
 
-// 2. NGÓI MÀU
 function renderNgoi() {
   const q = normVN(el('nq').value.trim());
   const list = ngoiList.filter(n => !q || normVN(`${n.ma} ${n.ten} ${n.pl} ${n.qc}`).includes(q));
@@ -800,13 +939,13 @@ function renderNgoi() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ngoi','${esc(n.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${n.img ? `<img src="${esc(DT_EXPORT.lhUrl(n.img, 540))}" loading="lazy" alt="${esc(n.ten)}">` : `<div class="no-img">${ic('roof')}<span>${esc(n.ma)}</span></div>`}
+          ${n.img ? `<img src="${esc(DT_EXPORT.lhUrl(n.img, 420))}" loading="lazy" decoding="async" alt="${esc(n.ten)}">` : `<div class="no-img">${ic('roof')}<span>${esc(n.ma)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(n.ten)}</div>
           <div class="p-desc">${esc(n.qc)} · ${n.vt} viên/thùng</div>
           <div class="p-price-box">
-            <div class="p-price-brand">${fmt(n.gv)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/viên</span></div>
+            <div class="p-price-brand">${fmt(n.gv)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/viên</span></div>
             <div class="p-price-sub">
               <span>Thùng: ${fmt(n.gt)}</span>
               ${curPerms.canSeeDealerPrice && n.giaTaiKho > 0 ? `<span>ĐL: <b>${fmt(n.giaTaiKho)}</b></span>` : ''}
@@ -817,7 +956,6 @@ function renderNgoi() {
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu ngói.</div>';
 }
 
-// 3. GẠCH KÍNH
 function renderKinh() {
   el('kcount').textContent = `Hiển thị ${kinhList.length} mã gạch kính`;
   el('kinh-list').innerHTML = kinhList.length ? kinhList.map(k => {
@@ -829,13 +967,13 @@ function renderKinh() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'kinh','${esc(k.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${k.img ? `<img src="${esc(DT_EXPORT.lhUrl(k.img, 540))}" loading="lazy" alt="${esc(k.ten)}">` : `<div class="no-img">${ic('glassblock')}<span>${esc(k.ma)}</span></div>`}
+          ${k.img ? `<img src="${esc(DT_EXPORT.lhUrl(k.img, 420))}" loading="lazy" decoding="async" alt="${esc(k.ten)}">` : `<div class="no-img">${ic('glassblock')}<span>${esc(k.ma)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(k.ten)}</div>
           <div class="p-desc">${k.vt} viên/thùng</div>
           <div class="p-price-box">
-            <div class="p-price-brand">${fmt(k.gt)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/thùng</span></div>
+            <div class="p-price-brand">${fmt(k.gt)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/thùng</span></div>
             <div class="p-price-sub"><span>Viên: ${fmt(k.gv)}</span>${curPerms.canSeeDealerPrice && k.giaTaiKho > 0 ? `<span>ĐL: <b>${fmt(k.giaTaiKho)}</b></span>` : ''}</div>
           </div>
         </div>
@@ -843,7 +981,6 @@ function renderKinh() {
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu gạch kính.</div>';
 }
 
-// 4. GẠCH BÔNG
 function buildGachBongChips() {
   const cats = [...new Set(gachBongList.map(x => x.pl).filter(Boolean))];
   el('gb-chips').innerHTML = `<button class="chip ${gbFilter === 'all' ? 'on' : ''}" onclick="gbFilter='all';buildGachBongChips();renderGachBong()">Tất cả (${gachBongList.length})</button>` +
@@ -867,7 +1004,7 @@ function renderGachBong() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'gachbong','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('pattern')}<span>${esc(x.qc)}</span></div>`}
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('pattern')}<span>${esc(x.qc)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(x.shortTen)}</div>
@@ -875,14 +1012,13 @@ function renderGachBong() {
           <div class="p-price-box">
             ${curPerms.canSeeDealerPrice && x.giaTaiKho > 0
               ? `<div class="p-price-sub"><span>Kho: <b style="color:var(--brand)">${fmt(x.giaTaiKho)}</b></span><span>Giao: <b>${fmt(x.giaDiGiao)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaM2)}/m²</span></div>`
-              : `<div class="p-price-brand">${fmt(x.giaM2)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/m²</span></div>`}
+              : `<div class="p-price-brand">${fmt(x.giaM2)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/m²</span></div>`}
           </div>
         </div>
       </div>`;
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy mẫu gạch bông phù hợp.</div>';
 }
 
-// 5. THIẾT BỊ VỆ SINH
 function buildTBVSChips() {
   const cats = [...new Set(tbvsList.map(x => x.pl).filter(Boolean))];
   el('tb-chips').innerHTML = `<button class="chip ${tbFilter === 'all' ? 'on' : ''}" onclick="tbFilter='all';buildTBVSChips();renderTBVS()">Tất cả (${tbvsList.length})</button>` +
@@ -906,7 +1042,7 @@ function renderTBVS() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'tbvs','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('sanitary')}<span>${esc(x.ma || x.pl)}</span></div>`}
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('sanitary')}<span>${esc(x.ma || x.pl)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(x.ten)}</div>
@@ -914,14 +1050,13 @@ function renderTBVS() {
           <div class="p-price-box">
             ${curPerms.canSeeDealerPrice && x.giaTaiKho > 0
               ? `<div class="p-price-sub"><span>Kho: <b style="color:var(--brand)">${fmt(x.giaTaiKho)}</b></span><span>Giao: <b>${fmt(x.giaDiGiao)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/${esc(x.dvt)}</span></div>`
-              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
           </div>
         </div>
       </div>`;
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy thiết bị vệ sinh phù hợp.</div>';
 }
 
-// 6. KEO DÁN GẠCH
 function renderKeo() {
   el('keocount').textContent = `Hiển thị ${keoList.length} sản phẩm keo dán gạch`;
   el('keo-list').innerHTML = keoList.length ? keoList.map(x => {
@@ -933,7 +1068,7 @@ function renderKeo() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'keo','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('adhesive')}<span>${esc(x.ma)}</span></div>`}
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('adhesive')}<span>${esc(x.ma)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(x.ten)}</div>
@@ -941,14 +1076,13 @@ function renderKeo() {
           <div class="p-price-box">
             ${curPerms.canSeeDealerPrice && x.khoDuoi50 > 0
               ? `<div class="p-price-sub"><span>Kho ≥50: <b style="color:var(--brand)">${fmt(x.khoTu50)}</b></span><span>&lt;50: <b>${fmt(x.khoDuoi50)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/bao</span></div>`
-              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
           </div>
         </div>
       </div>`;
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu keo dán gạch.</div>';
 }
 
-// 7. BỘT CHÀ RON
 function setRonFilter(f) {
   ronFilter = f;
   ['all', 'kk', 'thuong', '1kg', '5kg'].forEach(k => el('rf-' + k)?.classList.toggle('on', k === f));
@@ -976,7 +1110,7 @@ function renderRon() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ron','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('grout')}<span>${esc(x.qc)}</span></div>`}
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('grout')}<span>${esc(x.qc)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(x.sp)}</div>
@@ -984,14 +1118,13 @@ function renderRon() {
           <div class="p-price-box">
             ${curPerms.canSeeDealerPrice && x.khoDuoi50 > 0
               ? `<div class="p-price-sub"><span>Kho ≥50: <b style="color:var(--brand)">${fmt(x.khoTu50)}</b></span><span>&lt;50: <b>${fmt(x.khoDuoi50)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/bao</span></div>`
-              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
           </div>
         </div>
       </div>`;
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy bột chà ron phù hợp.</div>';
 }
 
-// 8. SƠN NƯỚC (Đại lý được xem luôn Giá NPP C1 theo yêu cầu)
 function buildSonChips() {
   const cats = [...new Set(sonList.map(x => x.pl).filter(Boolean))];
   el('son-chips').innerHTML = `<button class="chip ${sonFilter === 'all' ? 'on' : ''}" onclick="sonFilter='all';buildSonChips();renderSon()">Tất cả (${sonList.length})</button>` +
@@ -1016,7 +1149,7 @@ function renderSon() {
           <div class="card-act-row">
             <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'son','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
           </div>
-          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(titleShow)}">` : `<div class="no-img">${ic('paint')}<span>${esc(x.ma || x.dong)}</span></div>`}
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 420))}" loading="lazy" decoding="async" alt="${esc(titleShow)}">` : `<div class="no-img">${ic('paint')}<span>${esc(x.ma || x.dong)}</span></div>`}
         </div>
         <div class="p-body">
           <div class="p-code">${esc(titleShow)}</div>
@@ -1024,14 +1157,13 @@ function renderSon() {
           <div class="p-price-box">
             ${curPerms.canSeeDealerPrice && x.giaC1 > 0
               ? `<div class="p-price-sub"><span>NPP C1: <b style="color:var(--brand)">${fmt(x.giaC1)}</b></span><span>${esc(x.qc)}</span></div>${x.giaNY > 0 ? `<div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}</span></div>` : ''}`
-              : `<div class="p-price-brand">${fmt(x.giaNY || x.giaC1)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
+              : `<div class="p-price-brand">${fmt(x.giaNY || x.giaC1)} <span style="font-size:12px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
           </div>
         </div>
       </div>`;
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy sản phẩm sơn phù hợp.</div>';
 }
 
-// 9. TAB GIÁ TỐT (KÍCH CẦU & CT NHÀ ĐẸP)
 function renderSale() {
   const q = normVN(el('ssq').value.trim());
   const allPromo = products.filter(p => p.hasPromo);
@@ -1089,7 +1221,7 @@ function openDetail(type, key) {
     if (curPerms.canSeeStock && raw.tonKho !== null && raw.tonKho !== undefined) {
       el('dp-stock-bar').style.display = 'block';
       const extra = [raw.tinhTrangSX, raw.capNhatTon ? '3 kho (Long An, Tân Kiên, Bình Dương) · ' + raw.capNhatTon : '3 kho (Long An, Tân Kiên, Bình Dương)'].filter(Boolean).join(' · ');
-      el('dp-stock-bar').innerHTML = `${stockBadgeHTML(raw.tonKho)} <span style="font-size:11px;color:var(--ink-3);margin-left:6px">${esc(extra)}</span>`;
+      el('dp-stock-bar').innerHTML = `${stockBadgeHTML(raw.tonKho)} <span style="font-size:12.5px;color:var(--ink-3);margin-left:6px">${esc(extra)}</span>`;
     }
 
     if (raw.giaKC > 0) {
@@ -1262,10 +1394,20 @@ function calcDetail() {
   }
 }
 
+function openLightbox(src, hintText) {
+  if (!src) return;
+  el('lb-img').src = src;
+  el('lb-hint').textContent = hintText || 'Nhấn giữ trực tiếp vào ảnh để Lưu vào Ảnh';
+  el('lb').classList.add('open');
+}
+
+function closeLightbox() {
+  el('lb').classList.remove('open');
+}
+
 function zoomCurrentImg() {
   if (!curItem || !curItem.raw.img) return;
-  el('lb-img').src = DT_EXPORT.lhUrl(curItem.raw.img, 1600);
-  el('lb').classList.add('open');
+  openLightbox(DT_EXPORT.lhUrl(curItem.raw.img, 1600), 'Nhấn giữ vào ảnh để Lưu · Chạm ngoài để đóng');
 }
 
 function buildZaloText(type, raw, qtyVal) {
@@ -1342,7 +1484,7 @@ function copyCurrentZalo() {
 }
 
 // ============================================================================
-// GIỎ ẢNH & XUẤT ẢNH CHỐNG LỖI + CHIA SẺ ZALO/IOS MƯỢT MÀ
+// GIỎ ẢNH, XUẤT ẢNH & LƯU ẢNH CHUẨN TRÊN IPHONE / ZALO / ANDROID / MÁY TÍNH
 // ============================================================================
 function makeGaObj(type, raw) {
   if (type === 'gach') {
@@ -1419,12 +1561,8 @@ function togglePick(ev, type, key) {
   }
   localStorage.setItem('dt_v8_ga', JSON.stringify(gioAnh));
   updCounts();
-  rerenderAllGrids();
-}
-
-function rerenderAllGrids() {
-  renderGach(); renderNgoi(); renderKinh(); renderGachBong();
-  renderTBVS(); renderKeo(); renderRon(); renderSon(); renderSale();
+  markAllTabsDirty();
+  renderCurrentTabOnly();
 }
 
 function toggleFav(ev, ma) {
@@ -1433,7 +1571,9 @@ function toggleFav(ev, ma) {
   else favSet.add(ma);
   localStorage.setItem('dt_v8_fav', JSON.stringify([...favSet]));
   updCounts();
-  renderGach();
+  tabDirty.gach = true;
+  tabDirty.sale = true;
+  renderCurrentTabOnly();
 }
 
 function resolveGaItems() {
@@ -1486,13 +1626,13 @@ function renderGaList() {
 function removeGa(i) {
   gioAnh.splice(i, 1);
   localStorage.setItem('dt_v8_ga', JSON.stringify(gioAnh));
-  updCounts(); renderGaList(); rerenderAllGrids();
+  updCounts(); renderGaList(); markAllTabsDirty(); renderCurrentTabOnly();
 }
 
 function clearGioAnh() {
   gioAnh = [];
   localStorage.setItem('dt_v8_ga', '[]');
-  updCounts(); renderGaList(); rerenderAllGrids();
+  updCounts(); renderGaList(); markAllTabsDirty(); renderCurrentTabOnly();
 }
 
 function setGaMode(m) {
@@ -1530,7 +1670,7 @@ function sendExportAudit(auditPayload) {
     device: getDeviceInfo()
   }).then(r => {
     if (r && r.status === 'OK') {
-      el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi sang Zalo hoặc lưu về máy.';
+      el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi Zalo hoặc lưu về máy.';
     }
   }).catch(() => {});
 }
@@ -1567,56 +1707,89 @@ async function executeExport(items, noPrice) {
 
     closeModals();
     el('pv-title').textContent = `Đã tạo ${list.length} ảnh ĐỒNG TÂM BÁO GIÁ` + (failedCodes.length ? ` (${failedCodes.length} mã lỗi ảnh)` : '');
-    el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi sang Zalo hoặc lưu về máy.';
+    el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi Zalo hoặc lưu về máy.';
 
     el('pv-grid').innerHTML = list.map((o, i) => `
       <div class="pv-card">
-        <img src="${o.dataUrl}" alt="${esc(o.name)}"/>
+        <img src="${o.dataUrl}" alt="${esc(o.name)}" onclick="openReadyLightbox(${i})"/>
         <div class="pv-act">
           <button class="btn-primary btn-brand" onclick="shareSingleImg(${i})">Gửi</button>
           <button class="btn-outline" onclick="copyReadyImg(${i})">Copy</button>
-          <button class="btn-outline" onclick="downloadReadyImg(${i})">Tải</button>
+          <button class="btn-outline" onclick="downloadReadyImg(${i})">Lưu</button>
         </div>
       </div>`).join('');
 
+    // Hiện nút Tải .ZIP trên Máy tính / Android khi có nhiều hơn 1 ảnh
+    const showZip = list.length > 1 && !isIOS();
+    el('btn-save-zip').style.display = showZip ? 'inline-flex' : 'none';
+    el('btn-save-all').innerHTML = ic('download') + (isIOS() ? ' Lưu vào Ảnh' : ' Lưu tất cả');
+
     el('bd').classList.add('open');
     el('pv-modal').classList.add('open');
-    toast(`Đã tạo xong ${list.length} ảnh sẵn sàng gửi!`);
+    toast(`Đã tạo xong ${list.length} ảnh sẵn sàng gửi & lưu!`);
   } catch (e) {
     toast(e.message || 'Lỗi tạo ảnh. Hãy kiểm tra lại kết nối.', 4500);
   }
 }
 
-async function shareFilesSafely(files) {
-  if (!files || !files.length) return;
-  if (!navigator.share) {
-    toast('Trình duyệt hiện tại không hỗ trợ nút Gửi nhanh — hãy bấm "Tải" hoặc nhấn giữ vào ảnh.', 4200);
-    return;
-  }
+function openReadyLightbox(i) {
+  const list = DT_EXPORT.getReadyList();
+  if (!list[i]) return;
+  openLightbox(list[i].dataUrl, 'Nhấn giữ trực tiếp vào ảnh → chọn "Lưu vào Ảnh"');
+}
+
+function triggerDirectBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function shareFilesSafely(files, hintOnOpen) {
+  if (!files || !files.length) return false;
+  if (!navigator.share) return false;
   try {
     if (navigator.canShare && !navigator.canShare({ files })) {
-      throw new Error('UNSUPPORTED_FILES');
+      return false;
     }
+    if (hintOnOpen) toast(hintOnOpen, 4200);
     await navigator.share({ files });
+    return true;
   } catch (err) {
-    if (err && err.name === 'AbortError') return;
+    if (err && err.name === 'AbortError') return true; // Người dùng chủ động đóng sheet
     console.warn('[DT-Share] Share error:', err);
-    if (files.length > 1) {
-      toast('Zalo hạn chế gửi nhiều ảnh 1 lúc. Hãy bấm "Gửi" từng ảnh hoặc nhấn giữ ảnh để Lưu!', 4800);
-    } else {
-      toast('Khung trình duyệt Zalo chặn nút Gửi. Hãy nhấn giữ trực tiếp vào ảnh → Lưu/Chia sẻ, hoặc mở bằng Safari/Chrome!', 5000);
-    }
+    return false;
   }
 }
 
 async function triggerNativeShare() {
-  await shareFilesSafely(DT_EXPORT.getReadyFiles());
+  const files = DT_EXPORT.getReadyFiles();
+  const ok = await shareFilesSafely(files);
+  if (!ok) {
+    if (files.length > 1) {
+      toast('Trình duyệt hạn chế gửi nhiều ảnh 1 lúc. Hãy bấm "Gửi" từng ảnh hoặc bấm "Lưu tất cả"!', 4500);
+    } else {
+      toast('Khung Zalo chặn nút Gửi — hãy chạm vào ảnh rồi nhấn giữ để Lưu/Chia sẻ, hoặc mở bằng Safari!', 4800);
+    }
+  }
 }
 
 async function shareSingleImg(i) {
   const list = DT_EXPORT.getReadyList();
   if (!list[i]) return;
-  await shareFilesSafely([list[i].file]);
+  const ok = await shareFilesSafely([list[i].file]);
+  if (!ok) {
+    openReadyLightbox(i);
+    toast('Khung trình duyệt chặn chia sẻ trực tiếp — hãy nhấn giữ vào ảnh để Lưu/Gửi!', 4200);
+  }
 }
 
 async function copyReadyImg(i) {
@@ -1634,25 +1807,69 @@ async function copyReadyImg(i) {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
     toast('Đã copy ảnh! Dán (Ctrl+V) thẳng vào Zalo.');
   } catch (e) {
-    toast('Thiết bị không hỗ trợ Copy ảnh tự động — hãy bấm "Gửi" hoặc nhấn giữ ảnh!', 3800);
+    toast('Thiết bị không hỗ trợ Copy ảnh tự động — hãy bấm "Lưu" hoặc nhấn giữ ảnh!', 3800);
   }
 }
 
-function downloadReadyImg(i) {
+// LƯU 1 ẢNH CHUẨN MỌI THIẾT BỊ (iOS Safari -> Save Image vào Photos; Zalo iOS -> Lightbox nhấn giữ; PC/Android -> Tải trực tiếp)
+async function downloadReadyImg(i) {
   const list = DT_EXPORT.getReadyList();
   if (!list[i]) return;
-  const a = document.createElement('a');
-  a.href = list[i].blobUrl || list[i].dataUrl;
-  a.download = list[i].name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  const item = list[i];
+
+  if (isIOS()) {
+    const ok = await shareFilesSafely([item.file], 'Chọn "Lưu hình ảnh" (Save Image) trong bảng vừa mở để lưu vào Thư viện Ảnh!');
+    if (!ok) {
+      openReadyLightbox(i);
+      toast('Nhấn giữ trực tiếp vào ảnh → chọn "Lưu vào Ảnh"!', 4200);
+    }
+    return;
+  }
+
+  // Android / Desktop: tải trực tiếp đồng bộ ngay trong click handler
+  triggerDirectBlobDownload(item.blob, item.name);
+  toast('Đã lưu ảnh: ' + item.name);
 }
 
-function downloadAllReady() {
+// LƯU TẤT CẢ ẢNH CHUẨN MỌI THIẾT BỊ
+async function downloadAllReady() {
   const list = DT_EXPORT.getReadyList();
-  list.forEach((_, i) => setTimeout(() => downloadReadyImg(i), i * 320));
-  toast(`Đang tải ${list.length} ảnh về máy...`);
+  if (!list.length) return;
+  if (list.length === 1) {
+    await downloadReadyImg(0);
+    return;
+  }
+
+  if (isIOS()) {
+    const files = DT_EXPORT.getReadyFiles();
+    const ok = await shareFilesSafely(files, `Chọn "Lưu ${files.length} hình ảnh" trong bảng vừa mở để lưu thẳng vào Thư viện Ảnh!`);
+    if (!ok) {
+      toast('Khung Zalo trên iPhone chặn lưu nhiều ảnh — hãy nhấn giữ từng ảnh hoặc mở trang bằng Safari để lưu 1 bấm!', 5200);
+    }
+    return;
+  }
+
+  // Android / Desktop: tải ảnh đầu tiên đồng bộ ngay trong click, các ảnh tiếp theo cách 450ms
+  triggerDirectBlobDownload(list[0].blob, list[0].name);
+  for (let i = 1; i < list.length; i++) {
+    setTimeout(() => triggerDirectBlobDownload(list[i].blob, list[i].name), i * 450);
+  }
+  toast(`Đang lưu ${list.length} ảnh về máy... (Nếu trình duyệt chặn, hãy bấm nút "Tải .ZIP")`, 4200);
+}
+
+async function downloadZipReady() {
+  const list = DT_EXPORT.getReadyList();
+  if (!list.length) return;
+  toast('Đang đóng gói file .ZIP...');
+  try {
+    const zipBlob = await DT_EXPORT.buildZipBlob();
+    if (!zipBlob) return;
+    const fname = `DongTam_BaoGia_${new Date().toISOString().slice(0, 10)}_${list.length}anh.zip`;
+    triggerDirectBlobDownload(zipBlob, fname);
+    toast(`Đã tải xong gói ${list.length} ảnh (.ZIP)!`);
+  } catch (e) {
+    toast('Không tạo được file ZIP: ' + e.message);
+  }
 }
 
 // ============================================================================
@@ -1730,14 +1947,14 @@ function renderOrder() {
     return `
       <div class="order-item">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
-          <div><b>${esc(c.ten)}</b> <span style="font-size:11px;color:var(--ink-3)">${esc(c.sub)}</span></div>
+          <div><b>${esc(c.ten)}</b> <span style="font-size:12.5px;color:var(--ink-3)">${esc(c.sub)}</span></div>
           <button class="btn-ghost" style="color:var(--rose);padding:4px 8px" onclick="cart.splice(${i},1);saveCart();renderOrder()">Xóa</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:6px">
-          <div><label style="font-size:10.5px;color:var(--ink-3)">${lblQ}</label><input type="number" min="1" step="any" class="inp" value="${c.qty}" onchange="cart[${i}].qty=Math.max(1,+this.value||1);saveCart();renderOrder()"/></div>
-          <div><label style="font-size:10.5px;color:var(--ink-3)">${lblP}</label><input type="number" step="500" class="inp" value="${c.gia}" onchange="cart[${i}].gia=Math.max(0,+this.value||0);saveCart();renderOrder()"/></div>
+          <div><label style="font-size:12px;color:var(--ink-3)">${lblQ}</label><input type="number" min="1" step="any" class="inp" value="${c.qty}" onchange="cart[${i}].qty=Math.max(1,+this.value||1);saveCart();renderOrder()"/></div>
+          <div><label style="font-size:12px;color:var(--ink-3)">${lblP}</label><input type="number" step="500" class="inp" value="${c.gia}" onchange="cart[${i}].gia=Math.max(0,+this.value||0);saveCart();renderOrder()"/></div>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:12px">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px">
           <span style="color:var(--ink-3)">${c.kg > 0 ? Math.round(c.qty * c.kg).toLocaleString('vi-VN') + ' kg' : ''}</span>
           <span>Thành tiền: <b style="color:var(--brand)">${fmt(tt)}</b></span>
         </div>
@@ -1822,8 +2039,8 @@ function printOrderPDF() {
   });
   el('print-area').innerHTML = `
     <div style="border-bottom:3px solid #9E1B22;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end">
-      <div><div style="font-size:11px;letter-spacing:1.8px;color:#9E1B22;font-weight:800">DONGTAM · VÌ CUỘC SỐNG TƯƠI ĐẸP · HOTLINE 0798912909</div><h2 style="color:#1A1918;margin-top:3px">BẢNG BÁO GIÁ SẢN PHẨM</h2></div>
-      <div style="text-align:right;font-size:11.5px;color:#56524C">Ngày lập: ${new Date().toLocaleDateString('vi-VN')}<br>Người lập: ${esc(curUser ? curUser.fullName : '')}</div>
+      <div><div style="font-size:12px;letter-spacing:1.8px;color:#9E1B22;font-weight:800">DONGTAM · VÌ CUỘC SỐNG TƯƠI ĐẸP · HOTLINE 0798912909</div><h2 style="color:#1A1918;margin-top:3px">BẢNG BÁO GIÁ SẢN PHẨM</h2></div>
+      <div style="text-align:right;font-size:12.5px;color:#56524C">Ngày lập: ${new Date().toLocaleDateString('vi-VN')}<br>Người lập: ${esc(curUser ? curUser.fullName : '')}</div>
     </div>
     <p><b>Khách hàng:</b> ${esc(ten)}${sdt ? ' · <b>SĐT:</b> ' + esc(sdt) : ''}</p>
     ${dc ? `<p><b>Địa chỉ giao hàng:</b> ${esc(dc)}</p>` : ''}
@@ -1840,10 +2057,8 @@ function exportOrderCSV() {
     const sl = c.type === 'gach' ? +(c.qty * c.m2).toFixed(2) : c.qty;
     rows.push([i + 1, c.ten, c.sub, sl, c.type === 'gach' ? 'm2' : c.unit, c.gia, Math.round(sl * c.gia)]);
   });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `DongTam_BaoGia_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  triggerDirectBlobDownload(blob, `DongTam_BaoGia_${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
 function clearOrder() {
@@ -1900,10 +2115,10 @@ function renderQuickSearch() {
 
   window._znHits = hits.slice(0, 18);
   el('zn-ls').innerHTML = window._znHits.length ? window._znHits.map((h, i) => `
-    <div style="padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px" onclick="pickQuick(${i})">
-      <div><b>${esc(h.lb)}</b> ${h.promo ? '<span style="font-size:10px;background:var(--brand);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700">GIÁ TỐT</span>' : ''}<div style="font-size:11px;color:var(--ink-3)">${esc(h.sub)}</div></div>
+    <div style="padding:10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px" onclick="pickQuick(${i})">
+      <div><b>${esc(h.lb)}</b> ${h.promo ? '<span style="font-size:11px;background:var(--brand);color:#fff;padding:1px 6px;border-radius:4px;font-weight:700">GIÁ TỐT</span>' : ''}<div style="font-size:12.5px;color:var(--ink-3)">${esc(h.sub)}</div></div>
       <b style="color:var(--brand);white-space:nowrap">${fmt(h.pr)}</b>
-    </div>`).join('') : '<div style="padding:12px;color:var(--ink-3);font-size:12px">Không tìm thấy sản phẩm phù hợp.</div>';
+    </div>`).join('') : '<div style="padding:12px;color:var(--ink-3);font-size:13.5px">Không tìm thấy sản phẩm phù hợp.</div>';
 }
 
 function pickQuick(i) {
@@ -1915,7 +2130,7 @@ function pickQuick(i) {
 }
 
 // ============================================================================
-// ĐẾM BADGE & ĐÓNG MODAL & KHỞI CHẠY
+// ĐẾM BADGE & ĐÓNG MODAL & KHỞI CHẠY TỨC THÌ
 // ============================================================================
 function updCounts() {
   const gaN = gioAnh.length;
@@ -1951,15 +2166,21 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     if (authToken) { e.preventDefault(); openQuickSearch(); }
   }
-  if (e.key === 'Escape') closeModals();
+  if (e.key === 'Escape') { closeModals(); closeLightbox(); }
 });
 
-// Khởi động ĐỒNG TÂM BÁO GIÁ V3.2
+// Khởi động ĐỒNG TÂM BÁO GIÁ V3.3 (mở tức thì từ cache, đồng bộ ngầm sau khi vẽ xong khung)
 hydrateIcons();
 updCounts();
 if (authToken) {
   enterApp();
-  loadData(false);
+  const hasCache = hydrateFromCache();
+  if (hasCache) {
+    // Đã hiện đủ 8 ngành hàng tức thì -> đồng bộ ngầm sau khi trang tải xong
+    window.addEventListener('load', () => setTimeout(() => loadData(false), 600), { once: true });
+  } else {
+    loadData(false);
+  }
 } else {
   showLogin('');
 }
