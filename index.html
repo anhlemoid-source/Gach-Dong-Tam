@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#C4161C"/>
-<title>ĐỒNG TÂM BÁO GIÁ — V3.1</title>
+<title>ĐỒNG TÂM BÁO GIÁ — V3.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --bg:#F7F6F3;
@@ -20,7 +20,7 @@
   --line:#E6E2DA;
   --line-strong:#D3CCC0;
   --brand:#C4161C;
-  --brand-dark:#9A1116;
+  --brand-dark:#9E1B22;
   --brand-soft:#FDF2F2;
   --gold:#C8A258;
   --gold-dark:#8B6922;
@@ -38,13 +38,13 @@
   --shadow-md:0 8px 24px rgba(26,25,24,.08);
   --shadow-lg:0 20px 48px rgba(26,25,24,.15);
   --font-main:"Montserrat",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --rail-w:244px;
+  --rail-w:252px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--font-main);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
-svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:inline-block;vertical-align:middle}
+svg.ic{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:inline-block;vertical-align:middle}
 svg.ic-sm{width:16px;height:16px}
 svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 
@@ -58,18 +58,17 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .auth-card{
   width:100%;max-width:420px;background:var(--surface);
   border:1px solid var(--line);border-radius:20px;
-  padding:34px 30px 26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  padding:32px 28px 24px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
 }
 .auth-card::before{
   content:"";position:absolute;top:0;left:0;right:0;height:4px;
   background:linear-gradient(90deg,var(--brand-dark),var(--brand),var(--gold));
 }
-.auth-brand{text-align:center;margin-bottom:24px}
-.auth-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
-.auth-title{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:.4px;text-transform:uppercase}
-.auth-slogan{font-size:12px;font-style:italic;font-weight:600;color:var(--brand);margin-top:2px}
+.auth-brand{text-align:center;margin-bottom:22px}
+.auth-logo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:10px}
+.auth-title{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:.4px;text-transform:uppercase}
 .auth-ver{
-  display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;
+  display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;
   background:var(--gold-soft);border:1px solid rgba(200,162,88,.45);
   color:var(--gold-dark);font-size:10.5px;font-weight:700;letter-spacing:.8px;
 }
@@ -113,32 +112,33 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .btn-ghost:hover{background:rgba(26,25,24,.05);color:var(--ink)}
 .auth-foot{
   margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
-  text-align:center;font-size:11px;color:var(--ink-3);line-height:1.6;
+  text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.6;
 }
 
 /* ========== APP SHELL ========== */
 .app-shell{display:none;min-height:100vh}
 .app-shell.ready{display:block}
 
-/* Top Header */
+/* Top Header — chống chồng lấn tuyệt đối trên mọi màn hình điện thoại */
 .topbar{
-  position:sticky;top:0;z-index:60;height:62px;
-  background:rgba(255,255,255,.95);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:60;height:60px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);
-  padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
 .topbar::before{
   content:"";position:absolute;top:0;left:0;right:0;height:3px;
-  background:linear-gradient(90deg,var(--brand) 0%,var(--brand-dark) 70%,var(--gold) 100%);
+  background:linear-gradient(90deg,var(--brand-dark) 0%,var(--brand) 70%,var(--gold) 100%);
 }
-.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
-.tb-menu-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--ink)}
-.tb-brand{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
-.tb-name-row{display:flex;align-items:center;gap:6px}
-.tb-name{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:.3px;white-space:nowrap}
-.tb-ver{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--brand-soft);color:var(--brand);border:1px solid rgba(196,22,28,.2)}
-.tb-sub{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
-.tb-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tb-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden}
+.tb-menu-btn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--ink)}
+.tb-brand{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;overflow:hidden}
+.tb-text{flex:1;min-width:0;overflow:hidden}
+.tb-name-row{display:flex;align-items:center;gap:5px;min-width:0}
+.tb-name{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-ver{flex-shrink:0;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--brand-soft);color:var(--brand);border:1px solid rgba(196,22,28,.2)}
+.tb-sub{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .role-chip{
   display:none;align-items:center;gap:7px;padding:5px 11px 5px 8px;
   border:1px solid var(--line);border-radius:999px;background:var(--surface-alt);
@@ -149,9 +149,9 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .role-chip.is-sales .role-dot{background:var(--green)}
 .role-chip.is-dealer .role-dot{background:var(--gold)}
 .icon-btn{
-  position:relative;width:36px;height:36px;border-radius:var(--radius-sm);
+  position:relative;width:35px;height:35px;border-radius:var(--radius-sm);
   border:1px solid var(--line);background:var(--surface);color:var(--ink);
-  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.16s;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.16s;flex-shrink:0;
 }
 .icon-btn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
 .pill-badge{
@@ -161,13 +161,28 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 }
 .pill-badge.show{display:inline-flex}
 
+@media(max-width:639px){
+  .topbar{padding:0 8px;gap:6px;height:56px}
+  .tb-left{gap:6px}
+  .tb-brand{gap:6px}
+  .tb-menu-btn{width:32px;height:32px}
+  .tb-name{font-size:12.5px;letter-spacing:0}
+  .tb-ver{display:none}
+  .tb-sub{font-size:10px}
+  .tb-right{gap:4px}
+  .icon-btn{width:32px;height:32px}
+  .icon-btn svg.ic{width:17px;height:17px}
+  #top-ord-btn{display:none}
+}
+
 /* Sidebar */
 .sidebar{
-  position:fixed;top:62px;left:0;bottom:0;width:var(--rail-w);z-index:55;
+  position:fixed;top:56px;left:0;bottom:0;width:var(--rail-w);z-index:55;
   background:var(--surface);border-right:1px solid var(--line);
-  padding:14px 12px 24px;overflow-y:auto;
+  padding:14px 12px 76px;overflow-y:auto;
   transform:translateX(-105%);transition:transform .22s ease;
 }
+@media(min-width:640px){.sidebar{top:60px;padding-bottom:24px}}
 .sidebar.open{transform:translateX(0);box-shadow:var(--shadow-lg)}
 .sb-sec{font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-3);padding:12px 10px 6px}
 .sb-item{
@@ -184,13 +199,13 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .sb-cnt{margin-left:auto;font-size:10.5px;color:var(--ink-3);font-weight:700}
 .sb-item.on .sb-cnt{color:var(--brand)}
 .sb-item.promo-item .sb-cnt{background:var(--brand);color:#fff;padding:1px 7px;border-radius:999px}
-.sb-item.muted{opacity:.58}
+.sb-item.muted{opacity:.52}
 .sb-div{height:1px;background:var(--line);margin:10px 8px}
 .sb-brand-foot{
   margin-top:16px;padding:12px 10px;border-radius:var(--radius-sm);
   background:var(--surface-alt);border:1px solid var(--line);font-size:11px;color:var(--ink-2);
 }
-.sb-brand-foot b{color:var(--brand);display:block;font-size:11.5px;margin-bottom:2px}
+.sb-brand-foot b{color:var(--brand-dark);display:block;font-size:11.5px;margin-bottom:2px}
 
 /* Bottom Navigation (Mobile) */
 .bottom-nav{
@@ -220,39 +235,38 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .hero-banner{
   background:linear-gradient(135deg,#FFFFFF 0%,#FFFDF9 60%,#FDF2F2 100%);
   border:1px solid var(--line);border-radius:var(--radius-lg);
-  padding:22px 22px 18px;margin-bottom:14px;position:relative;overflow:hidden;
+  padding:20px 20px 16px;margin-bottom:14px;position:relative;overflow:hidden;
 }
 .hero-banner::before{
   content:"";position:absolute;top:0;left:0;bottom:0;width:4px;
   background:linear-gradient(180deg,var(--brand),var(--gold));
 }
 .hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.hero-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
-.hero-h1{font-size:20px;font-weight:800;color:var(--ink);margin-bottom:4px}
+.hero-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+.hero-h1{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:4px}
 .hero-p{font-size:12.5px;color:var(--ink-2)}
 .hero-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* Điểm nhấn thương hiệu Đồng Tâm (từ dongtam.com.vn) */
 .dt-heritage{
   display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
-  margin-top:16px;padding-top:14px;border-top:1px solid rgba(200,162,88,.28);
+  margin-top:14px;padding-top:12px;border-top:1px solid rgba(200,162,88,.28);
 }
 @media(min-width:720px){.dt-heritage{grid-template-columns:repeat(4,1fr)}}
 .dh-item{
   background:rgba(255,255,255,.85);border:1px solid var(--line);
-  border-radius:var(--radius-sm);padding:9px 11px;
+  border-radius:var(--radius-sm);padding:8px 10px;
 }
 .dh-item b{display:block;font-size:13.5px;font-weight:800;color:var(--brand)}
-.dh-item span{font-size:10.5px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.2px}
+.dh-item span{font-size:10px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.2px}
 
 .promo-spotlight{
   background:linear-gradient(100deg,var(--brand-dark) 0%,var(--brand) 65%,#D93829 100%);
-  color:#fff;border-radius:var(--radius-md);padding:14px 18px;margin-bottom:16px;
+  color:#fff;border-radius:var(--radius-md);padding:14px 18px;margin-bottom:14px;
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
   cursor:pointer;box-shadow:0 8px 20px rgba(196,22,28,.18);
 }
 .ps-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#F8DFA8;margin-bottom:2px}
-.ps-title{font-size:15px;font-weight:800}
+.ps-title{font-size:14.5px;font-weight:800}
 .ps-sub{font-size:12px;opacity:.92;margin-top:2px}
 .ps-btn{
   background:#fff;color:var(--brand);border:none;border-radius:999px;
@@ -266,35 +280,37 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 }
 .search-bar-box:hover{border-color:var(--brand)}
 
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:18px}
+@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}}
 .kpi-card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
-  padding:13px 15px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.16s;
+  padding:12px 13px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.16s;
 }
 .kpi-card:hover{border-color:var(--brand);transform:translateY(-1px)}
 .kpi-card.is-promo{border-color:rgba(196,22,28,.35);background:linear-gradient(180deg,#FFFFFF 0%,#FDF4F4 100%)}
-.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--ink-3);font-size:11.5px;font-weight:600}
-.kpi-val{font-size:21px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--ink-3);font-size:11px;font-weight:600;gap:4px}
+.kpi-val{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
 .kpi-card.is-promo .kpi-val{color:var(--brand)}
-.kpi-sub{font-size:11px;color:var(--ink-3)}
+.kpi-sub{font-size:10.5px;color:var(--ink-3);line-height:1.3}
 
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 11px}
 .sec-title{font-size:11.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--ink-2)}
-.size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+.size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
 .size-card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
-  padding:12px;cursor:pointer;transition:.16s;display:flex;flex-direction:column;gap:3px;
+  padding:11px 12px;cursor:pointer;transition:.16s;display:flex;flex-direction:column;gap:3px;
 }
 .size-card:hover{border-color:var(--brand);background:var(--brand-soft)}
-.size-card b{font-size:13.5px;font-weight:700;color:var(--ink)}.size-card span{font-size:11px;color:var(--ink-3)}
+.size-card b{font-size:13px;font-weight:700;color:var(--ink)}.size-card span{font-size:11px;color:var(--ink-3)}
 
 /* ========== FILTER BAR & PRODUCT GRID ========== */
 .toolbar{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
-  padding:12px 13px;margin-bottom:13px;position:sticky;top:68px;z-index:35;box-shadow:var(--shadow-sm);
+  padding:11px 12px;margin-bottom:12px;position:sticky;top:62px;z-index:35;box-shadow:var(--shadow-sm);
 }
+@media(min-width:640px){.toolbar{top:66px}}
 .tb-search-row{display:flex;gap:8px;align-items:center}
-.chip-row{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px;scrollbar-width:none}
+.chip-row{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
 .chip-row::-webkit-scrollbar{display:none}
 .chip{
   flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid var(--line-strong);
@@ -323,17 +339,10 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 }
 .p-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
 .p-card:hover .p-img img{transform:scale(1.03)}
-.no-img{font-size:11px;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:6px}
+.no-img{font-size:11px;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:8px}
 .tag-sz{
   position:absolute;top:8px;left:8px;background:rgba(26,25,24,.78);backdrop-filter:blur(4px);
-  color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;letter-spacing:.2px;
-}
-.tag-sale{
-  position:absolute;bottom:8px;left:8px;
-  background:linear-gradient(90deg,var(--brand-dark),var(--brand));color:#fff;
-  border:1px solid rgba(248,223,168,.65);
-  font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:6px;text-transform:uppercase;
-  box-shadow:0 2px 8px rgba(196,22,28,.35);
+  color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;letter-spacing:.2px;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .card-act-row{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:3}
 .mini-fab{
@@ -346,8 +355,8 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .mini-fab.picked{background:var(--brand);color:#fff;border-color:var(--brand)}
 .mini-fab.faved{background:var(--gold);color:#fff;border-color:var(--gold)}
 
-.p-body{padding:10px 11px 11px;flex:1;display:flex;flex-direction:column;gap:5px}
-.p-code{font-size:13px;font-weight:800;color:var(--ink);word-break:break-word;line-height:1.25}
+.p-body{padding:10px 10px 11px;flex:1;display:flex;flex-direction:column;gap:4px}
+.p-code{font-size:12.5px;font-weight:800;color:var(--ink);word-break:break-word;line-height:1.25}
 .p-desc{font-size:11px;color:var(--ink-3);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stock-pill{
   display:inline-flex;align-items:center;gap:5px;width:fit-content;
@@ -358,24 +367,23 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .stock-low{background:var(--amber-soft);color:var(--amber)}.stock-low .dot{background:var(--amber)}
 .stock-out{background:var(--rose-soft);color:var(--rose)}.stock-out .dot{background:var(--rose)}
 
-/* Khối giá làm nổi bật GIÁ TỐT (Kích cầu & CT Nhà Đẹp) */
-.p-price-box{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+/* Khối giá gọn đẹp (không gạch ngang giá niêm yết, Kích cầu 1 vị trí duy nhất kèm % giảm) */
+.p-price-box{margin-top:auto;padding-top:7px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .promo-strip-kc{
   display:flex;align-items:center;justify-content:space-between;gap:4px;
   background:var(--brand);color:#fff;padding:4px 7px;border-radius:6px;
-  font-size:11px;font-weight:700;
+  font-size:10.5px;font-weight:700;
 }
-.promo-strip-kc b{font-size:12.5px;font-weight:800}
+.promo-strip-kc b{font-size:12px;font-weight:800;white-space:nowrap}
 .promo-strip-nd{
   display:flex;align-items:center;justify-content:space-between;gap:4px;
   background:var(--gold-soft);color:var(--gold-dark);border:1px solid rgba(200,162,88,.5);
-  padding:4px 7px;border-radius:6px;font-size:11px;font-weight:700;
+  padding:4px 7px;border-radius:6px;font-size:10.5px;font-weight:700;
 }
-.promo-strip-nd b{font-size:12.5px;font-weight:800;color:var(--ink)}
-.p-price-main{font-size:13.5px;font-weight:800;color:var(--ink)}
-.p-price-brand{font-size:13.5px;font-weight:800;color:var(--brand)}
-.p-price-sub{font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.strike{text-decoration:line-through;color:var(--ink-3);font-size:11px;font-weight:500}
+.promo-strip-nd b{font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap}
+.p-price-main{font-size:13px;font-weight:800;color:var(--ink)}
+.p-price-brand{font-size:13px;font-weight:800;color:var(--brand)}
+.p-price-sub{font-size:11px;color:var(--ink-2);display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
 
 /* Pagination */
 .pag{display:flex;justify-content:center;gap:6px;margin:18px 0 6px;flex-wrap:wrap}
@@ -387,9 +395,9 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 
 /* ========== FLOATING IMAGE TRAY BUTTON ========== */
 .ga-fab{
-  position:fixed;right:16px;bottom:74px;z-index:58;
+  position:fixed;right:14px;bottom:72px;z-index:58;
   background:var(--brand);color:#fff;border:1.5px solid rgba(248,223,168,.6);
-  border-radius:999px;padding:10px 16px;font-size:12.5px;font-weight:700;
+  border-radius:999px;padding:10px 15px;font-size:12.5px;font-weight:700;
   box-shadow:var(--shadow-lg);cursor:pointer;display:none;align-items:center;gap:8px;
 }
 .ga-fab.show{display:inline-flex}
@@ -413,7 +421,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   padding:14px 18px;border-bottom:1px solid var(--line);
   display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
 }
-.ms-title{font-size:16px;font-weight:800;color:var(--ink)}
+.ms-title{font-size:15.5px;font-weight:800;color:var(--ink)}
 .ms-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
 .close-x{
   width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
@@ -421,28 +429,28 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .close-x:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
-.ms-body{padding:15px 18px;overflow-y:auto;flex:1}
+.ms-body{padding:14px 18px;overflow-y:auto;flex:1}
 .ms-foot{
   padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-alt);
   display:flex;gap:8px;flex-wrap:wrap;
 }
 
 .dp-hero-img{
-  width:100%;max-height:240px;background:#F1EFEA;border-radius:var(--radius-md);
-  overflow:hidden;margin-bottom:12px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;
+  width:100%;max-height:230px;background:#F1EFEA;border-radius:var(--radius-md);
+  overflow:hidden;margin-bottom:12px;display:none;align-items:center;justify-content:center;cursor:zoom-in;
 }
-.dp-hero-img img{width:100%;max-height:240px;object-fit:contain}
-.lbl-sec{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin:12px 0 7px}
+.dp-hero-img img{width:100%;max-height:230px;object-fit:contain}
+.lbl-sec{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin:10px 0 7px}
 .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .p-tile{
   background:var(--surface-alt);border:1.5px solid var(--line);border-radius:var(--radius-sm);
-  padding:10px 11px;cursor:pointer;transition:.15s;position:relative;
+  padding:9px 10px;cursor:pointer;transition:.15s;position:relative;
 }
 .p-tile:hover{border-color:var(--ink-2)}
 .p-tile.sel{box-shadow:0 0 0 2px var(--ink)}
-.p-tile span{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);margin-bottom:3px}
-.p-tile b{font-size:14.5px;font-weight:800;color:var(--ink)}
-.p-tile small{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.p-tile span{display:block;font-size:10px;font-weight:600;color:var(--ink-3);margin-bottom:3px}
+.p-tile b{font-size:14px;font-weight:800;color:var(--ink)}
+.p-tile small{display:block;font-size:10px;color:var(--ink-3);margin-top:2px}
 .p-tile.kc{background:var(--brand);border-color:var(--brand-dark);color:#fff}
 .p-tile.kc span,.p-tile.kc small{color:rgba(255,255,255,.88)}
 .p-tile.kc b{color:#fff}
@@ -454,7 +462,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 
 .calc-box{
   background:var(--surface-alt);border:1px solid var(--line);border-radius:var(--radius-md);
-  padding:13px;margin-top:12px;
+  padding:12px;margin-top:12px;
 }
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .seg button{
@@ -497,7 +505,7 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .pv-act{display:flex;gap:6px;padding:8px}
 .pv-act button{flex:1;padding:7px 6px;font-size:11.5px}
 
-/* Order & Admin */
+/* Order & Policy Notes */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:15px;margin-bottom:13px}
 .order-item{border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px;margin-bottom:9px;background:var(--surface-alt)}
 .truck-box{
@@ -509,10 +517,6 @@ svg.dt-logo-svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brand);
   border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:12px;font-size:11.5px;color:var(--ink-2);line-height:1.55;
 }
-.tbl-wrap{overflow-x:auto}
-table.audit-tbl{width:100%;border-collapse:collapse;font-size:12px}
-table.audit-tbl th,table.audit-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-3);background:var(--surface-alt)}
 
 /* Lightbox & Toast */
 .lb{position:fixed;inset:0;background:rgba(26,25,24,.92);z-index:130;display:none;align-items:center;justify-content:center;padding:18px}
@@ -542,8 +546,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
     <div class="auth-brand">
       <div class="auth-logo-wrap" id="auth-dt-logo"></div>
       <h1 class="auth-title">ĐỒNG TÂM BÁO GIÁ</h1>
-      <div class="auth-slogan">Vì cuộc sống tươi đẹp</div>
-      <span class="auth-ver">PHIÊN BẢN V3.1</span>
+      <span class="auth-ver">PHIÊN BẢN V3.2</span>
     </div>
     <div id="auth-err" class="auth-err"></div>
     <form id="login-form" onsubmit="handleLoginSubmit(event)">
@@ -567,7 +570,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
     </form>
     <div class="auth-foot">
       Cổng tra cứu bảng giá chính thức dành cho <b>Kinh doanh</b> &amp; <b>Đại lý Đồng Tâm</b>.<br/>
-      Hotline hỗ trợ: <b>1900 63 65 65</b> · dongtam.com.vn
+      Hotline hỗ trợ: <b>0798912909</b>
     </div>
   </div>
 </div>
@@ -579,10 +582,10 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       <button class="tb-menu-btn" onclick="toggleSidebar()" aria-label="Menu"><span data-ic="menu"></span></button>
       <div class="tb-brand" onclick="swTab('home')">
         <span id="top-dt-logo"></span>
-        <div>
+        <div class="tb-text">
           <div class="tb-name-row">
             <span class="tb-name">ĐỒNG TÂM BÁO GIÁ</span>
-            <span class="tb-ver">V3.1</span>
+            <span class="tb-ver">V3.2</span>
           </div>
           <div class="tb-sub" id="sync-status">Đang kết nối dữ liệu...</div>
         </div>
@@ -599,7 +602,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
         <span data-ic="gallery"></span>
         <span id="top-ga-bg" class="pill-badge">0</span>
       </button>
-      <button class="icon-btn" onclick="swTab('order')" title="Đơn báo giá">
+      <button class="icon-btn" id="top-ord-btn" onclick="swTab('order')" title="Đơn báo giá">
         <span data-ic="bag"></span>
         <span id="top-ord-bg" class="pill-badge">0</span>
       </button>
@@ -607,7 +610,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
     </div>
   </header>
 
-  <!-- Sidebar trái tinh giản với bộ Icon nét mảnh đồng nhất -->
+  <!-- Sidebar trái đầy đủ 8 ngành hàng (đã ẩn mục Nhật ký & Quản trị) -->
   <aside id="sidebar" class="sidebar">
     <div class="sb-sec">Nổi bật</div>
     <button class="sb-item on" id="sb-home" onclick="swTab('home')"><span data-ic="home"></span><span>Trang chủ</span></button>
@@ -621,23 +624,22 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
     <button class="sb-item" id="sb-gach" onclick="goGach('all','all')"><span data-ic="tile"></span><span>Gạch Ceramic &amp; Porcelain</span><span class="sb-cnt" id="cnt-gach">0</span></button>
     <button class="sb-item" id="sb-kinh" onclick="swTab('kinh')"><span data-ic="glassblock"></span><span>Gạch kính</span><span class="sb-cnt" id="cnt-kinh">0</span></button>
     <button class="sb-item" id="sb-ngoi" onclick="swTab('ngoi')"><span data-ic="roof"></span><span>Ngói màu</span><span class="sb-cnt" id="cnt-ngoi">0</span></button>
-    <button class="sb-item muted" onclick="openFutureCat('Gạch Bông')"><span data-ic="pattern"></span><span>Gạch Bông</span></button>
-    <button class="sb-item muted" onclick="openFutureCat('Thiết bị vệ sinh')"><span data-ic="sanitary"></span><span>Thiết bị vệ sinh</span></button>
-    <button class="sb-item muted" onclick="openFutureCat('Keo dán gạch')"><span data-ic="adhesive"></span><span>Keo dán gạch</span></button>
-    <button class="sb-item muted" onclick="openFutureCat('Bột chà ron')"><span data-ic="grout"></span><span>Bột chà ron</span></button>
-    <button class="sb-item muted" onclick="openFutureCat('Sơn nước')"><span data-ic="paint"></span><span>Sơn nước</span></button>
+    <button class="sb-item" id="sb-gachbong" onclick="swTab('gachbong')"><span data-ic="pattern"></span><span>Gạch Bông</span><span class="sb-cnt" id="cnt-gachbong">0</span></button>
+    <button class="sb-item" id="sb-tbvs" onclick="swTab('tbvs')"><span data-ic="sanitary"></span><span>Thiết bị vệ sinh</span><span class="sb-cnt" id="cnt-tbvs">0</span></button>
+    <button class="sb-item" id="sb-keo" onclick="swTab('keo')"><span data-ic="adhesive"></span><span>Keo dán gạch</span><span class="sb-cnt" id="cnt-keo">0</span></button>
+    <button class="sb-item" id="sb-ron" onclick="swTab('ron')"><span data-ic="grout"></span><span>Bột chà ron</span><span class="sb-cnt" id="cnt-ron">0</span></button>
+    <button class="sb-item" id="sb-son" onclick="swTab('son')"><span data-ic="paint"></span><span>Sơn nước</span><span class="sb-cnt" id="cnt-son">0</span></button>
     <button class="sb-item muted" onclick="openFutureCat('Bê tông 620')"><span data-ic="concrete"></span><span>Bê tông 620</span></button>
     <button class="sb-item muted" onclick="openFutureCat('Cửa Đồng Tâm')"><span data-ic="door"></span><span>Cửa Đồng Tâm</span></button>
 
     <div class="sb-div"></div>
     <div class="sb-sec">Nghiệp vụ</div>
     <button class="sb-item" id="sb-order" onclick="swTab('order')"><span data-ic="bag"></span><span>Đơn báo giá</span><span class="sb-cnt" id="cnt-ord">0</span></button>
-    <button class="sb-item" id="sb-admin" style="display:none" onclick="swTab('admin')"><span data-ic="shield"></span><span>Nhật ký &amp; Quản trị</span></button>
 
     <div class="sb-brand-foot">
-      <b>DONGTAM GROUP · V3.1</b>
+      <b>DONGTAM · V3.2</b>
       <i>Vì cuộc sống tươi đẹp</i><br/>
-      Hotline: 1900 63 65 65
+      Hotline: 0798912909
     </div>
   </aside>
 
@@ -661,9 +663,9 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       <div class="hero-banner">
         <div class="hero-top">
           <div>
-            <div class="hero-eyebrow" id="hero-role-eyebrow">ĐỒNG TÂM BÁO GIÁ V3.1 · VÌ CUỘC SỐNG TƯƠI ĐẸP</div>
+            <div class="hero-eyebrow" id="hero-role-eyebrow">ĐỒNG TÂM BÁO GIÁ V3.2 · VÌ CUỘC SỐNG TƯƠI ĐẸP</div>
             <h1 class="hero-h1" id="hero-greeting">Xin chào</h1>
-            <p class="hero-p" id="hero-sub">Tra cứu nhanh bảng giá, chương trình Kích cầu, CT Nhà Đẹp &amp; xuất ảnh báo giá có logo Đồng Tâm.</p>
+            <p class="hero-p" id="hero-sub">Tra cứu nhanh bảng giá 8 ngành hàng, chương trình Kích cầu, CT Nhà Đẹp &amp; xuất ảnh báo giá.</p>
           </div>
           <div class="hero-actions">
             <button class="btn-outline" onclick="openQuickSearch()"><span data-ic="send"></span> Báo giá nhanh Zalo</button>
@@ -689,7 +691,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
 
       <div class="search-bar-box" onclick="openQuickSearch()">
         <span data-ic="search"></span>
-        <span>Tìm nhanh mã gạch (100DONGVAN, 6060MARMOL), số Face, ngói Titan...</span>
+        <span>Tìm nhanh Gạch, Ngói, Gạch bông, TBVS Pearl, Keo Gecko, Bột ron, Sơn nước...</span>
       </div>
 
       <div id="home-kpis" class="kpi-grid"></div>
@@ -709,7 +711,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
             <span class="f-ic" data-ic="search"></span>
             <input id="sq" class="inp with-ic" placeholder="Tìm mã gạch, mã SAP, bề mặt, số face..." oninput="curPage=0;renderGach()"/>
           </div>
-          <select id="sz-select" class="inp" style="width:auto;min-width:126px" onchange="curSize=this.value;curPage=0;renderGach()">
+          <select id="sz-select" class="inp" style="width:auto;min-width:122px" onchange="curSize=this.value;curPage=0;renderGach()">
             <option value="all">Mọi kích thước</option>
           </select>
         </div>
@@ -751,7 +753,91 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       <div id="kinh-list" class="p-grid"></div>
     </section>
 
-    <!-- 5. SẢN PHẨM GIÁ TỐT (KÍCH CẦU & CT NHÀ ĐẸP) -->
+    <!-- 5. GẠCH BÔNG -->
+    <section id="tab-gachbong" class="tc">
+      <div class="policy-note">
+        <b>Quy định phụ phí Gạch Bông (TB 05 &amp; TB 15/2026):</b> Độ dày (16 ± 4) mm: <b>+10%</b> · Gạch Terrazzo (đá mài): <b>+30%</b> · Gạch 3D / khía / nổi / tạo hình: <b>+25%</b> · Gạch đặc biệt nhiều màu/hoa văn phức tạp: báo giá cụ thể.
+      </div>
+      <div class="toolbar">
+        <div class="tb-search-row">
+          <div class="field-wrap" style="flex:1">
+            <span class="f-ic" data-ic="search"></span>
+            <input id="gbq" class="inp with-ic" placeholder="Tìm hình dáng, kích thước (200x200, lục giác, patchwork)..." oninput="renderGachBong()"/>
+          </div>
+        </div>
+        <div class="chip-row" id="gb-chips"></div>
+      </div>
+      <div class="catalog-meta"><span id="gbcount"></span></div>
+      <div id="gb-list" class="p-grid"></div>
+    </section>
+
+    <!-- 6. THIẾT BỊ VỆ SINH -->
+    <section id="tab-tbvs" class="tc">
+      <div class="toolbar">
+        <div class="tb-search-row">
+          <div class="field-wrap" style="flex:1">
+            <span class="f-ic" data-ic="search"></span>
+            <input id="tbq" class="inp with-ic" placeholder="Tìm mã K7530, K7730, K8030, Lavabo LB, bồn tiểu, phụ kiện..." oninput="renderTBVS()"/>
+          </div>
+        </div>
+        <div class="chip-row" id="tb-chips"></div>
+      </div>
+      <div class="catalog-meta"><span id="tbcount"></span></div>
+      <div id="tb-list" class="p-grid"></div>
+    </section>
+
+    <!-- 7. KEO DÁN GẠCH -->
+    <section id="tab-keo" class="tc">
+      <div class="policy-note">
+        <b>Keo dán gạch GECKO (TB 05 &amp; TB 15/2026):</b> Quy cách 25 kg/bao, đã gồm VAT 8%. Giá đại lý chia 2 mốc sản lượng: <b>&lt; 50 bao</b> và <b>≥ 50 bao</b>.
+      </div>
+      <div class="catalog-meta"><span id="keocount"></span></div>
+      <div id="keo-list" class="p-grid"></div>
+    </section>
+
+    <!-- 8. BỘT CHÀ RON -->
+    <section id="tab-ron" class="tc">
+      <div class="policy-note">
+        <b>Bột chà ron GROUTEX (TB 05 &amp; TB 15/2026):</b> Quy cách 1 kg &amp; 5 kg/bao, đã gồm VAT 8%. Giá đại lý chia 2 mốc: <b>&lt; 50 bao</b> và <b>≥ 50 bao</b>.
+      </div>
+      <div class="toolbar">
+        <div class="tb-search-row">
+          <div class="field-wrap" style="flex:1">
+            <span class="f-ic" data-ic="search"></span>
+            <input id="ronq" class="inp with-ic" placeholder="Tìm mã màu (01, 05, 08...), kháng khuẩn, 1 kg / 5 kg..." oninput="renderRon()"/>
+          </div>
+        </div>
+        <div class="chip-row" id="ron-chips">
+          <button class="chip on" id="rf-all" onclick="setRonFilter('all')">Tất cả</button>
+          <button class="chip" id="rf-kk" onclick="setRonFilter('kk')">Kháng khuẩn</button>
+          <button class="chip" id="rf-thuong" onclick="setRonFilter('thuong')">GROUTEX thường</button>
+          <button class="chip" id="rf-1kg" onclick="setRonFilter('1kg')">1 kg</button>
+          <button class="chip" id="rf-5kg" onclick="setRonFilter('5kg')">5 kg</button>
+        </div>
+      </div>
+      <div class="catalog-meta"><span id="roncount"></span></div>
+      <div id="ron-list" class="p-grid"></div>
+    </section>
+
+    <!-- 9. SƠN NƯỚC -->
+    <section id="tab-son" class="tc">
+      <div class="policy-note">
+        <b>Sơn nước &amp; Phụ gia sơn Đồng Tâm:</b> Giá lẻ niêm yết theo TB 175/2026 (VAT 8%). Giá NPP C1 theo TB 122A/2025 (nhận tại kho Nhà máy Sơn Bến Lức, VAT 10%). Vận chuyển đơn &lt; 1 tấn: Nhóm 1: 500k · Nhóm 2: 1.100k · Nhóm 3: 1.400k (chưa VAT &amp; bốc xếp).
+      </div>
+      <div class="toolbar">
+        <div class="tb-search-row">
+          <div class="field-wrap" style="flex:1">
+            <span class="f-ic" data-ic="search"></span>
+            <input id="sonq" class="inp with-ic" placeholder="Tìm Standard, Extra, Master, Sunshine, Sealer, Assure, Aquaseal, mã SP..." oninput="renderSon()"/>
+          </div>
+        </div>
+        <div class="chip-row" id="son-chips"></div>
+      </div>
+      <div class="catalog-meta"><span id="soncount"></span></div>
+      <div id="son-list" class="p-grid"></div>
+    </section>
+
+    <!-- 10. SẢN PHẨM GIÁ TỐT (KÍCH CẦU & CT NHÀ ĐẸP) -->
     <section id="tab-sale" class="tc">
       <div class="policy-note">
         <b>Lưu ý chính sách Chương trình Kích cầu (TB 214 &amp; TB 216):</b> Áp dụng cho Đại lý (C2), bán theo thùng, thanh toán trả trước, được tích lũy doanh số tính thưởng quý/năm (không đổi trả, không chừa hàng).
@@ -773,7 +859,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       <div id="slist" class="p-grid"></div>
     </section>
 
-    <!-- 6. ĐƠN BÁO GIÁ -->
+    <!-- 11. ĐƠN BÁO GIÁ -->
     <section id="tab-order" class="tc">
       <div id="ord-empty" class="panel" style="text-align:center;padding:48px 20px;color:var(--ink-3)">
         <div style="margin-bottom:10px;color:var(--brand)" data-ic="bag"></div>
@@ -817,28 +903,6 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       </div>
     </section>
 
-    <!-- 7. QUẢN TRỊ & NHẬT KÝ (CHỈ ADMIN) -->
-    <section id="tab-admin" class="tc">
-      <div class="hero-banner" style="padding:18px 22px">
-        <div class="hero-top">
-          <div>
-            <div class="hero-eyebrow">QUẢN TRỊ HỆ THỐNG · ĐỒNG TÂM BÁO GIÁ V3.1</div>
-            <h2 class="hero-h1" style="font-size:18px">Nhật ký Xuất ảnh, Đăng nhập &amp; Đơn hàng</h2>
-            <p class="hero-p">Theo dõi thời gian thực người dùng xuất ảnh báo giá (tự động lưu Sheets &amp; gửi email).</p>
-          </div>
-          <button class="btn-outline" onclick="loadAdminLogs()"><span data-ic="refresh"></span> Tải lại nhật ký</button>
-        </div>
-      </div>
-      <div class="chip-row" style="margin-bottom:12px">
-        <button class="chip on-brand" id="al-exp" onclick="swAdminSub('exp')">Nhật ký Xuất ảnh</button>
-        <button class="chip" id="al-log" onclick="swAdminSub('log')">Lịch sử Đăng nhập</button>
-        <button class="chip" id="al-ord" onclick="swAdminSub('ord')">Đơn đã lưu</button>
-      </div>
-      <div class="panel">
-        <div id="admin-tbl-wrap" class="tbl-wrap">Đang tải dữ liệu nhật ký...</div>
-      </div>
-    </section>
-
   </main>
 </div>
 
@@ -862,10 +926,10 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
   </div>
   <div class="ms-body">
-    <div id="dp-iw" class="dp-hero-img" onclick="zoomCurrentImg()"><img id="dp-img" src="" alt=""/></div>
+    <div id="dp-iw" class="dp-hero-img" onclick="zoomCurrentImg()"><img id="dp-img" alt=""/></div>
     <div id="dp-stock-bar" style="margin-bottom:10px;display:none"></div>
 
-    <div class="lbl-sec">Bảng giá áp dụng (Đã gồm VAT · Chạm ô giá để tính thử)</div>
+    <div class="lbl-sec">Bảng giá áp dụng (Chạm ô giá để tính thử)</div>
     <div id="dp-prices" class="price-grid"></div>
 
     <div id="dp-calc-wrap" class="calc-box">
@@ -905,7 +969,7 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
   <div class="ms-head">
     <div>
       <div class="ms-title">Giỏ ảnh báo giá</div>
-      <div class="ms-sub">Tối đa 10 mẫu/đợt · Gắn sẵn Logo Đồng Tâm góc phải · Tự động báo Email</div>
+      <div class="ms-sub">Tối đa 10 mẫu/đợt · Gắn logo Đồng Tâm chân ảnh gọn sắc nét</div>
     </div>
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
   </div>
@@ -920,12 +984,12 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
       </div>
       <div class="lbl-sec">Độ phân giải (khuyên dùng Chuẩn để gửi Zalo nhanh)</div>
       <div class="opt-row">
-        <button id="gq-fast" class="opt-btn" onclick="setGaQual('fast')">Nhanh (1080px)</button>
-        <button id="gq-std" class="opt-btn on" onclick="setGaQual('std')">Chuẩn (1440px)</button>
-        <button id="gq-raw" class="opt-btn" onclick="setGaQual('raw')">Nét cao (1800px)</button>
+        <button id="gq-fast" class="opt-btn" onclick="setGaQual('fast')">Nhanh (960px)</button>
+        <button id="gq-std" class="opt-btn on" onclick="setGaQual('std')">Chuẩn (1280px)</button>
+        <button id="gq-raw" class="opt-btn" onclick="setGaQual('raw')">Nét cao (1680px)</button>
       </div>
       <div class="lbl-sec">Chữ ký tư vấn viên (chân ảnh)</div>
-      <input id="ga-sig" class="inp" placeholder="VD: Chuyên viên Tấn Anh · 090x xxx xxx" oninput="saveSig(this.value)"/>
+      <input id="ga-sig" class="inp" placeholder="VD: Chuyên viên thị trường Tấn Anh · 0798912909" oninput="saveSig(this.value)"/>
     </div>
   </div>
   <div class="ms-foot" id="ga-foot" style="display:none">
@@ -940,13 +1004,13 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
   <div class="ms-head">
     <div>
       <div class="ms-title" id="pv-title">Ảnh báo giá sẵn sàng</div>
-      <div class="ms-sub" id="pv-sub">Đã lưu nhật ký xuất ảnh về hệ thống</div>
+      <div class="ms-sub" id="pv-sub">Đã đồng bộ nhật ký hệ thống</div>
     </div>
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
   </div>
   <div class="ms-body">
     <div class="share-tip">
-      <b>Mẹo gửi ảnh nhanh không lỗi trên iPhone/Zalo:</b> Bấm <b>Gửi tất cả</b> hoặc bấm <b>Gửi</b> từng ảnh bên dưới. Nếu mở link trực tiếp trong khung Zalo bị chặn nút Gửi, hãy <b>nhấn giữ trực tiếp vào từng ảnh</b> → chọn <b>Lưu ảnh / Chia sẻ</b> (hoặc mở bằng Safari/Chrome).
+      <b>Mẹo gửi ảnh nhanh trên iPhone/Zalo:</b> Bấm <b>Gửi tất cả</b> hoặc bấm <b>Gửi</b> từng ảnh bên dưới. Nếu mở link trong khung Zalo bị chặn nút Gửi, hãy <b>nhấn giữ trực tiếp vào ảnh</b> → chọn <b>Lưu ảnh / Chia sẻ</b> (hoặc mở bằng Safari/Chrome).
     </div>
     <div id="pv-grid" class="pv-grid"></div>
   </div>
@@ -961,16 +1025,16 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
   <div class="ms-head">
     <div>
       <div class="ms-title">Tra cứu &amp; Báo giá nhanh Zalo</div>
-      <div class="ms-sub">Hỗ trợ tìm không dấu cho Gạch, Ngói, Gạch kính</div>
+      <div class="ms-sub">Tìm không dấu trên cả 8 ngành hàng Đồng Tâm</div>
     </div>
     <button class="close-x" onclick="closeModals()"><span data-ic="close"></span></button>
   </div>
   <div class="ms-body">
     <div class="field-wrap" style="margin-bottom:10px">
       <span class="f-ic" data-ic="search"></span>
-      <input id="zn-in" class="inp with-ic" placeholder="Nhập mã gạch, tên ngói hoặc kích thước..." oninput="renderQuickSearch()"/>
+      <input id="zn-in" class="inp with-ic" placeholder="Nhập mã gạch, ngói, gạch bông, TBVS, keo, bột ron, sơn..." oninput="renderQuickSearch()"/>
     </div>
-    <div id="zn-ls" style="max-height:200px;overflow-y:auto"></div>
+    <div id="zn-ls" style="max-height:220px;overflow-y:auto"></div>
     <div id="zn-pv" style="display:none;margin-top:10px">
       <textarea id="zn-tx" readonly class="inp" style="min-height:150px;background:var(--surface-alt);font-size:12px;line-height:1.55"></textarea>
       <button class="btn-primary btn-brand" style="margin-top:8px" onclick="copyText(el('zn-tx').value,'Đã copy báo giá! Mở Zalo dán ngay.')"><span data-ic="send"></span> Copy dán Zalo</button>
@@ -978,11 +1042,11 @@ table.audit-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px
   </div>
 </div>
 
-<div id="lb" class="lb" onclick="this.classList.remove('open')"><img id="lb-img" src="" alt=""/></div>
+<div id="lb" class="lb" onclick="this.classList.remove('open')"><img id="lb-img" alt=""/></div>
 <div id="toast"></div>
 <div id="print-area"></div>
 
-<script src="export.js?v=3.1"></script>
-<script src="app.js?v=3.1"></script>
+<script src="export.js?v=3.2"></script>
+<script src="app.js?v=3.2"></script>
 </body>
 </html>

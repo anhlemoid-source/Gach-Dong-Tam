@@ -1,5 +1,5 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.1 — MODULE XUẤT ẢNH CHỐNG LỖI & LOGO CHÍNH THỨC (export.js)
+// ĐỒNG TÂM BÁO GIÁ V3.2 — MODULE XUẤT ẢNH GỌN SẮC NÉT & ĐA NGÀNH HÀNG (export.js)
 // ============================================================================
 
 const DT_EXPORT = (() => {
@@ -34,18 +34,16 @@ const DT_EXPORT = (() => {
     });
   }
 
-  // Tải ảnh 3 tầng: Direct CORS -> Cầu nối Base64 từ WebAPI_v3.1.gs (không bao giờ lỗi CORS) -> wsrv.nl
+  // Tải ảnh 3 tầng: Direct CORS -> Cầu nối Base64 WebAPI -> wsrv.nl
   async function loadImgBulletproof(rawUrl, targetW, opts) {
     if (!rawUrl) throw new Error('Sản phẩm chưa có link ảnh');
     const direct = lhUrl(rawUrl, targetW);
     const sep = direct.includes('?') ? '&' : '?';
 
-    // Tầng 1: Tải trực tiếp nếu Google CDN cho phép CORS
     try {
-      return await tryLoadImage(direct + sep + 'dtv=31', true);
+      return await tryLoadImage(direct + sep + 'dtv=32', true);
     } catch (e1) {}
 
-    // Tầng 2: Dùng cầu nối getImageBase64 ngay trên WebAPI_v3.1.gs (chắc chắn 100% với ảnh Drive)
     if (opts && opts.apiUrl && opts.token) {
       try {
         const res = await fetch(opts.apiUrl, {
@@ -66,8 +64,7 @@ const DT_EXPORT = (() => {
       } catch (e2) {}
     }
 
-    // Tầng 3: Dự phòng qua CDN trung gian wsrv.nl
-    const proxied = `https://wsrv.nl/?url=${encodeURIComponent(direct)}&w=${targetW}&output=jpg&q=92`;
+    const proxied = `https://wsrv.nl/?url=${encodeURIComponent(direct)}&w=${targetW}&output=jpg&q=90`;
     return await tryLoadImage(proxied, true);
   }
 
@@ -91,151 +88,162 @@ const DT_EXPORT = (() => {
     return Math.round(((base - promo) / base) * 100);
   }
 
-  // Vẽ Logo Đồng Tâm chính thức (5 thanh nghiêng biểu trưng + chữ Dongtam®) bằng Vector sắc nét
-  function drawDongTamLogoBadge(ctx, rightEdgeX, topY, s) {
-    const padX = Math.round(18 * s);
-    const padY = Math.round(11 * s);
-    const boxW = Math.round(186 * s);
-    const boxH = Math.round(74 * s);
-    const x = rightEdgeX - boxW;
-    const y = topY;
-
-    // Nền trắng mờ sang trọng viền vàng-đỏ giúp logo nổi bật trên mọi loại gạch sáng/tối
+  // Logo chữ DONGTAM + Vì cuộc sống tươi đẹp chuẩn theo mẫu người dùng gửi
+  function drawDongTamWordmark(ctx, rightEdgeX, topY, s, withPillBg) {
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-    ctx.shadowBlur = Math.round(14 * s);
-    ctx.shadowOffsetY = Math.round(3 * s);
-    roundRect(ctx, x, y, boxW, boxH, Math.round(12 * s));
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(196, 22, 28, 0.28)';
-    ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
-    ctx.stroke();
-
-    // Vẽ biểu tượng 5 thanh nghiêng đặc trưng Đồng Tâm (phía trên chữ Dongtam®)
-    const bars = [
-      { dx: 0,  h: 15, yOff: 12 },
-      { dx: 11, h: 22, yOff: 5  },
-      { dx: 22, h: 27, yOff: 0  },
-      { dx: 33, h: 23, yOff: 4  },
-      { dx: 44, h: 16, yOff: 11 }
-    ];
-    const iconCenterX = x + boxW / 2;
-    const iconStartX = iconCenterX - Math.round(24 * s);
-    const iconTopY = y + Math.round(9 * s);
-    const barW = Math.max(2, Math.round(6.5 * s));
-
-    ctx.fillStyle = '#C4161C';
-    bars.forEach(b => {
-      ctx.save();
-      const bx = iconStartX + Math.round(b.dx * s);
-      const by = iconTopY + Math.round(b.yOff * s);
-      const bh = Math.round(b.h * s);
-      ctx.translate(bx, by + bh);
-      ctx.transform(1, 0, -0.22, 1, 0, 0); // Nghiêng nhẹ sang phải chuẩn logo Dongtam®
-      roundRect(ctx, 0, -bh, barW, bh, Math.round(2.5 * s));
+    if (withPillBg) {
+      const boxW = Math.round(212 * s);
+      const boxH = Math.round(64 * s);
+      const x = rightEdgeX - boxW;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+      ctx.shadowBlur = Math.round(12 * s);
+      ctx.shadowOffsetY = Math.round(3 * s);
+      roundRect(ctx, x, topY, boxW, boxH, Math.round(10 * s));
       ctx.fill();
-      ctx.restore();
-    });
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = 'rgba(158, 27, 34, 0.24)';
+      ctx.lineWidth = Math.max(1, Math.round(1.2 * s));
+      ctx.stroke();
 
-    // Chữ Dongtam® in nghiêng đậm bên dưới biểu tượng
-    ctx.fillStyle = '#C4161C';
-    ctx.font = `italic 800 ${Math.round(24 * s)}px "Montserrat", Arial, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText('Dongtam', iconCenterX - Math.round(3 * s), y + boxH - Math.round(12 * s));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#9E1B22';
+      ctx.font = `italic 900 ${Math.round(28 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('DONGTAM', x + boxW / 2, topY + Math.round(8 * s));
 
-    const wTxt = ctx.measureText('Dongtam').width;
-    ctx.font = `700 ${Math.round(10 * s)}px "Montserrat", Arial, sans-serif`;
-    ctx.fillText('®', iconCenterX - Math.round(3 * s) + wTxt / 2 + Math.round(6 * s), y + boxH - Math.round(24 * s));
+      ctx.fillStyle = '#8A94A6';
+      ctx.font = `italic 500 ${Math.round(14.5 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('Vì cuộc sống tươi đẹp', x + boxW / 2, topY + Math.round(40 * s));
+    } else {
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#9E1B22';
+      ctx.font = `italic 900 ${Math.round(32 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('DONGTAM', rightEdgeX, topY);
 
+      ctx.fillStyle = '#8A94A6';
+      ctx.font = `italic 500 ${Math.round(15.5 * s)}px "Montserrat", Arial, sans-serif`;
+      ctx.fillText('Vì cuộc sống tươi đẹp', rightEdgeX, topY + Math.round(35 * s));
+    }
     ctx.textAlign = 'left';
     ctx.restore();
   }
 
-  // Xây dựng 2 tầng thẻ giá: Tầng 1 = GIÁ TỐT nổi bật (Kích cầu / CT Nhà Đẹp), Tầng 2 = Bảng giá chuẩn
+  // Xây dựng thẻ giá cho đầy đủ 8 ngành hàng (KHÔNG gạch ngang giá niêm yết)
   function buildPriceLayout(item, mode) {
     const promoPills = [];
     const basePills = [];
+    const r = item.raw;
 
     if (item.type === 'gach') {
-      const p = item.raw;
-      const pctKC = calcSavePct(p.giaM2, p.giaKC);
-      const pctND = calcSavePct(p.giaM2, p.giaND);
+      const pctKC = calcSavePct(r.giaM2, r.giaKC);
+      const pctND = calcSavePct(r.giaM2, r.giaND);
 
       if (mode === 'le') {
-        if (p.giaND > 0) {
+        if (r.giaND > 0) {
           promoPills.push({
             label: pctND > 0 ? `CT NHÀ ĐẸP / M² (-${pctND}%)` : 'CT NHÀ ĐẸP / M²',
-            val: fmtMoney(p.giaND),
-            sub: p.m2 > 0 ? `${fmtMoney(p.giaND * p.m2)} / thùng` : '',
+            val: fmtMoney(r.giaND),
+            sub: r.m2 > 0 ? `${fmtMoney(r.giaND * r.m2)} / thùng` : '',
             tone: 'nd'
           });
         }
-        basePills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(p.giaM2), tone: promoPills.length ? 'neutral' : 'brand' });
-        if (p.giaTh > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(p.giaTh), tone: 'neutral' });
+        basePills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(r.giaM2), tone: promoPills.length ? 'neutral' : 'brand' });
+        if (r.giaTh > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(r.giaTh), tone: 'neutral' });
       } else if (mode === 'km') {
-        if (p.giaKC > 0) {
+        if (r.giaKC > 0) {
           promoPills.push({
             label: pctKC > 0 ? `GIÁ KÍCH CẦU / M² (-${pctKC}%)` : 'GIÁ KÍCH CẦU / M²',
-            val: fmtMoney(p.giaKC),
-            sub: p.m2 > 0 ? `${fmtMoney(p.giaKC * p.m2)} / thùng` : '',
+            val: fmtMoney(r.giaKC),
+            sub: r.m2 > 0 ? `${fmtMoney(r.giaKC * r.m2)} / thùng` : '',
             tone: 'kc'
           });
         }
-        if (p.giaND > 0) {
+        if (r.giaND > 0) {
           promoPills.push({
             label: pctND > 0 ? `CT NHÀ ĐẸP / M² (-${pctND}%)` : 'CT NHÀ ĐẸP / M²',
-            val: fmtMoney(p.giaND),
-            sub: p.m2 > 0 ? `${fmtMoney(p.giaND * p.m2)} / thùng` : '',
+            val: fmtMoney(r.giaND),
+            sub: r.m2 > 0 ? `${fmtMoney(r.giaND * r.m2)} / thùng` : '',
             tone: 'nd'
           });
         }
-        if (p.giaM2 > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(p.giaM2), tone: 'neutral', strike: promoPills.length > 0 });
-        if (p.giaTaiKho > 0) basePills.push({ label: 'ĐẠI LÝ TẠI KHO / M²', val: fmtMoney(p.giaTaiKho), tone: 'neutral' });
-        if (!promoPills.length && p.giaDiGiao > 0) basePills.push({ label: 'ĐẠI LÝ ĐI GIAO / M²', val: fmtMoney(p.giaDiGiao), tone: 'green' });
+        if (r.giaM2 > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(r.giaM2), tone: 'neutral' });
+        if (r.giaTaiKho > 0) basePills.push({ label: 'ĐẠI LÝ TẠI KHO / M²', val: fmtMoney(r.giaTaiKho), tone: 'brandSoft' });
+        if (!promoPills.length && r.giaDiGiao > 0) basePills.push({ label: 'ĐẠI LÝ ĐI GIAO / M²', val: fmtMoney(r.giaDiGiao), tone: 'green' });
       } else {
-        // Chế độ Đại lý + Kích cầu + CT Nhà Đẹp (hiển thị ĐẦY ĐỦ tất cả mức giá!)
-        if (p.giaKC > 0) {
+        if (r.giaKC > 0) {
           promoPills.push({
             label: pctKC > 0 ? `★ GIÁ KÍCH CẦU / M² (-${pctKC}%)` : '★ GIÁ KÍCH CẦU / M²',
-            val: fmtMoney(p.giaKC),
-            sub: p.m2 > 0 ? `${fmtMoney(p.giaKC * p.m2)} / thùng` : '',
+            val: fmtMoney(r.giaKC),
+            sub: r.m2 > 0 ? `${fmtMoney(r.giaKC * r.m2)} / thùng` : '',
             tone: 'kc'
           });
         }
-        if (p.giaND > 0) {
+        if (r.giaND > 0) {
           promoPills.push({
             label: pctND > 0 ? `★ CT NHÀ ĐẸP / M² (-${pctND}%)` : '★ CT NHÀ ĐẸP / M²',
-            val: fmtMoney(p.giaND),
-            sub: p.m2 > 0 ? `${fmtMoney(p.giaND * p.m2)} / thùng` : '',
+            val: fmtMoney(r.giaND),
+            sub: r.m2 > 0 ? `${fmtMoney(r.giaND * r.m2)} / thùng` : '',
             tone: 'nd'
           });
         }
-        if (p.giaTaiKho > 0) basePills.push({ label: 'NHẬN TẠI KHO / M²', val: fmtMoney(p.giaTaiKho), tone: promoPills.length ? 'brandSoft' : 'brand' });
-        if (p.giaDiGiao > 0) basePills.push({ label: 'ĐI GIAO / M²', val: fmtMoney(p.giaDiGiao), tone: 'green' });
-        if (p.giaM2 > 0) basePills.push({ label: 'NIÊM YẾT / M²', val: fmtMoney(p.giaM2), tone: 'neutral', strike: promoPills.length > 0 });
+        if (r.giaTaiKho > 0) basePills.push({ label: 'NHẬN TẠI KHO / M²', val: fmtMoney(r.giaTaiKho), tone: promoPills.length ? 'brandSoft' : 'brand' });
+        if (r.giaDiGiao > 0) basePills.push({ label: 'ĐI GIAO / M²', val: fmtMoney(r.giaDiGiao), tone: 'green' });
+        if (r.giaM2 > 0) basePills.push({ label: 'NIÊM YẾT / M²', val: fmtMoney(r.giaM2), tone: 'neutral' });
       }
     } else if (item.type === 'ngoi') {
-      const n = item.raw;
       if (mode === 'le') {
-        basePills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(n.gv), tone: 'brand' });
-        if (n.gt > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(n.gt), tone: 'neutral' });
+        basePills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(r.gv), tone: 'brand' });
+        if (r.gt > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(r.gt), tone: 'neutral' });
       } else {
-        if (n.giaTaiKho > 0) basePills.push({ label: 'ĐẠI LÝ NHẬN KHO', val: fmtMoney(n.giaTaiKho), tone: 'brand' });
-        if (n.giaDiGiao > 0) basePills.push({ label: 'ĐẠI LÝ ĐI GIAO', val: fmtMoney(n.giaDiGiao), tone: 'green' });
-        basePills.push({ label: 'NIÊM YẾT / VIÊN', val: fmtMoney(n.gv), tone: 'neutral' });
+        if (r.giaTaiKho > 0) basePills.push({ label: 'ĐL NHẬN KHO / VIÊN', val: fmtMoney(r.giaTaiKho), tone: 'brand' });
+        if (r.giaDiGiao > 0) basePills.push({ label: 'ĐL ĐI GIAO / VIÊN', val: fmtMoney(r.giaDiGiao), tone: 'green' });
+        basePills.push({ label: 'NIÊM YẾT / VIÊN', val: fmtMoney(r.gv), tone: 'neutral' });
       }
-    } else {
-      const k = item.raw;
+    } else if (item.type === 'kinh') {
       if (mode === 'le') {
-        basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(k.gt), tone: 'brand' });
-        if (k.gv > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(k.gv), tone: 'neutral' });
+        basePills.push({ label: 'GIÁ NIÊM YẾT / THÙNG', val: fmtMoney(r.gt), tone: 'brand' });
+        if (r.gv > 0) basePills.push({ label: 'GIÁ NIÊM YẾT / VIÊN', val: fmtMoney(r.gv), tone: 'neutral' });
       } else {
-        if (k.giaTaiKho > 0) basePills.push({ label: 'ĐẠI LÝ NHẬN KHO', val: fmtMoney(k.giaTaiKho), tone: 'brand' });
-        if (k.giaDiGiao > 0) basePills.push({ label: 'ĐẠI LÝ ĐI GIAO', val: fmtMoney(k.giaDiGiao), tone: 'green' });
-        basePills.push({ label: 'NIÊM YẾT / THÙNG', val: fmtMoney(k.gt), tone: 'neutral' });
+        if (r.giaTaiKho > 0) basePills.push({ label: 'ĐL NHẬN KHO / THÙNG', val: fmtMoney(r.giaTaiKho), tone: 'brand' });
+        if (r.giaDiGiao > 0) basePills.push({ label: 'ĐL ĐI GIAO / THÙNG', val: fmtMoney(r.giaDiGiao), tone: 'green' });
+        basePills.push({ label: 'NIÊM YẾT / THÙNG', val: fmtMoney(r.gt), tone: 'neutral' });
+      }
+    } else if (item.type === 'gachbong') {
+      if (mode === 'le') {
+        basePills.push({ label: 'GIÁ NIÊM YẾT / M²', val: fmtMoney(r.giaM2), tone: 'brand' });
+      } else {
+        if (r.giaTaiKho > 0) basePills.push({ label: 'NHẬN TẠI KHO / M²', val: fmtMoney(r.giaTaiKho), tone: 'brand' });
+        if (r.giaDiGiao > 0) basePills.push({ label: 'ĐI GIAO / M²', val: fmtMoney(r.giaDiGiao), tone: 'green' });
+        basePills.push({ label: 'NIÊM YẾT / M²', val: fmtMoney(r.giaM2), tone: 'neutral' });
+      }
+    } else if (item.type === 'tbvs') {
+      const uLbl = (r.dvt || 'BỘ').toUpperCase();
+      if (mode === 'le') {
+        basePills.push({ label: `GIÁ NIÊM YẾT / ${uLbl}`, val: fmtMoney(r.giaNY), tone: 'brand' });
+      } else {
+        if (r.giaTaiKho > 0) basePills.push({ label: `NHẬN KHO / ${uLbl}`, val: fmtMoney(r.giaTaiKho), tone: 'brand' });
+        if (r.giaDiGiao > 0) basePills.push({ label: `ĐI GIAO / ${uLbl}`, val: fmtMoney(r.giaDiGiao), tone: 'green' });
+        basePills.push({ label: `NIÊM YẾT / ${uLbl}`, val: fmtMoney(r.giaNY), tone: 'neutral' });
+      }
+    } else if (item.type === 'keo' || item.type === 'ron') {
+      if (mode === 'le') {
+        basePills.push({ label: 'GIÁ NIÊM YẾT / BAO', val: fmtMoney(r.giaNY), tone: 'brand' });
+      } else {
+        const khoBest = r.khoTu50 || r.khoDuoi50;
+        const giaoBest = r.giaoTu50 || r.giaoDuoi50;
+        if (khoBest > 0) basePills.push({ label: 'ĐL KHO (≥50 BAO)', val: fmtMoney(khoBest), tone: 'brand' });
+        if (giaoBest > 0) basePills.push({ label: 'ĐL GIAO (≥50 BAO)', val: fmtMoney(giaoBest), tone: 'green' });
+        basePills.push({ label: 'NIÊM YẾT / BAO', val: fmtMoney(r.giaNY), tone: 'neutral' });
+      }
+    } else if (item.type === 'son') {
+      if (mode === 'le') {
+        if (r.giaNY > 0) basePills.push({ label: 'GIÁ LẺ NIÊM YẾT (VAT 8%)', val: fmtMoney(r.giaNY), tone: 'brand' });
+        else if (r.giaC1 > 0) basePills.push({ label: 'GIÁ NPP C1 KHO (VAT 10%)', val: fmtMoney(r.giaC1), tone: 'brand' });
+      } else {
+        if (r.giaC1 > 0) basePills.push({ label: 'GIÁ NPP C1 KHO (VAT 10%)', val: fmtMoney(r.giaC1), tone: 'brand' });
+        if (r.giaNY > 0) basePills.push({ label: 'GIÁ LẺ NIÊM YẾT (VAT 8%)', val: fmtMoney(r.giaNY), tone: 'neutral' });
       }
     }
 
@@ -246,7 +254,7 @@ const DT_EXPORT = (() => {
     return new Promise((resolve, reject) => {
       const makeFromDataUrl = () => {
         try {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
           const parts = dataUrl.split(',');
           const bin = atob(parts[1]);
           const arr = new Uint8Array(bin.length);
@@ -264,7 +272,7 @@ const DT_EXPORT = (() => {
           reader.onloadend = () => resolve({ blob, dataUrl: reader.result });
           reader.onerror = () => makeFromDataUrl();
           reader.readAsDataURL(blob);
-        }, 'image/jpeg', 0.90);
+        }, 'image/jpeg', 0.88);
       } else {
         makeFromDataUrl();
       }
@@ -272,17 +280,15 @@ const DT_EXPORT = (() => {
   }
 
   async function renderCardOutput(item, opts) {
-    // Đợi font Montserrat tải xong để vẽ chữ trên ảnh sắc nét đúng kiểu web dongtam.com.vn
     if (document.fonts && document.fonts.ready) {
       try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
     }
 
-    // Giới hạn kích thước an toàn cho bộ nhớ iOS Safari & tốc độ gửi Zalo
-    const targetW = opts.quality === 'raw' ? 1800 : (opts.quality === 'fast' ? 1080 : 1440);
+    const targetW = opts.quality === 'raw' ? 1680 : (opts.quality === 'fast' ? 960 : 1280);
     const img = await loadImgBulletproof(item.img, targetW, opts);
     const safeBaseName = sanitizeFilename(item.code);
 
-    // Chế độ ảnh gốc (không giá) nhưng VẪN gắn logo Đồng Tâm góc trên bên phải
+    // Chế độ ảnh gốc không in giá (gắn logo gọn góc trên phải)
     if (opts.noPrice) {
       const c = document.createElement('canvas');
       const scale = Math.min(1, targetW / Math.max(1, img.naturalWidth));
@@ -291,20 +297,34 @@ const DT_EXPORT = (() => {
       const s = c.width / 1080;
       const ctx = c.getContext('2d');
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      drawDongTamLogoBadge(ctx, c.width - Math.round(24 * s), Math.round(24 * s), s);
+      drawDongTamWordmark(ctx, c.width - Math.round(22 * s), Math.round(22 * s), s, true);
       const out = await canvasToJpegOutputs(c);
+      c.width = 0; c.height = 0;
       return { ...out, name: safeBaseName + '_DongTam.jpg', allPills: [] };
     }
 
-    // Chế độ thẻ báo giá đầy đủ
+    // ===== CHẾ ĐỘ THẺ BÁO GIÁ GỌN SẮC NÉT V3.2 =====
     const W = targetW;
     const imgRatio = img.naturalHeight / Math.max(1, img.naturalWidth);
-    const imgH = Math.round(Math.min(W * 1.02, Math.max(W * 0.72, W * imgRatio)));
+    const imgH = Math.round(Math.min(W * 1.0, Math.max(W * 0.72, W * imgRatio)));
     const s = W / 1080;
 
     const { promoPills, basePills } = buildPriceLayout(item, opts.mode);
     const hasPromoRow = promoPills.length > 0;
-    const footH = Math.round((hasPromoRow ? 468 : 352) * s);
+    const hasBaseRow = basePills.length > 0;
+
+    // Tính chính xác từng đoạn chiều cao chân ảnh -> rút gọn tối đa khoảng trắng thừa
+    const topPad = Math.round(24 * s);        // dưới đường chỉ đỏ-vàng
+    const eyebrowGap = Math.round(24 * s);    // ĐỒNG TÂM BÁO GIÁ -> Mã sản phẩm
+    const codeGap = Math.round(44 * s);       // Mã sản phẩm -> Dòng quy cách
+    const specGap = Math.round(34 * s);       // Dòng quy cách -> Hàng giá đầu tiên
+    const promoH = hasPromoRow ? Math.round(74 * s) : 0;
+    const betweenRowsGap = (hasPromoRow && hasBaseRow) ? Math.round(10 * s) : 0;
+    const baseH = hasBaseRow ? Math.round(64 * s) : 0;
+    const preFootGap = Math.round(16 * s);    // khoảng đệm gọn ngay trên dòng chữ ký
+    const sigBarH = Math.round(44 * s);       // thanh chữ ký chân trang
+
+    const footH = Math.round(7 * s) + topPad + eyebrowGap + codeGap + specGap + promoH + betweenRowsGap + baseH + preFootGap + sigBarH;
     const H = imgH + footH;
 
     const canvas = document.createElement('canvas');
@@ -312,11 +332,10 @@ const DT_EXPORT = (() => {
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Nền tổng thể
     ctx.fillStyle = '#FAF8F4';
     ctx.fillRect(0, 0, W, H);
 
-    // Vẽ ảnh gạch (object-fit cover)
+    // Vẽ ảnh sản phẩm (object-fit cover)
     const srcRatio = img.naturalWidth / img.naturalHeight;
     const dstRatio = W / imgH;
     let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
@@ -329,125 +348,94 @@ const DT_EXPORT = (() => {
     }
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, imgH);
 
-    // 1. Góc trên BÊN TRÁI ảnh: Kích thước + Số Face + Huy hiệu GIÁ TỐT
-    let badgeX = Math.round(26 * s);
-    const badgeY = Math.round(26 * s);
-    const badgeH = Math.round(44 * s);
-    const badgeR = Math.round(10 * s);
+    // Góc trên trái ảnh: Kích thước + Số Face (KHÔNG gắn logo ở góc trên phải ảnh)
+    let badgeX = Math.round(24 * s);
+    const badgeY = Math.round(24 * s);
+    const badgeH = Math.round(40 * s);
+    const badgeR = Math.round(9 * s);
 
     if (item.size) {
       const tagTxt = item.size.toUpperCase();
-      ctx.font = `700 ${Math.round(20 * s)}px "Montserrat", Arial, sans-serif`;
-      const tw = ctx.measureText(tagTxt).width + Math.round(32 * s);
-      ctx.fillStyle = 'rgba(26, 25, 24, 0.82)';
+      ctx.font = `700 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
+      const tw = ctx.measureText(tagTxt).width + Math.round(28 * s);
+      ctx.fillStyle = 'rgba(26, 25, 24, 0.80)';
       roundRect(ctx, badgeX, badgeY, tw, badgeH, badgeR);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tagTxt, badgeX + Math.round(16 * s), badgeY + badgeH / 2);
+      ctx.fillText(tagTxt, badgeX + Math.round(14 * s), badgeY + badgeH / 2);
       badgeX += tw + Math.round(10 * s);
     }
 
     if (item.faceLabel) {
       const faceTxt = item.faceLabel.toUpperCase();
-      ctx.font = `800 ${Math.round(19 * s)}px "Montserrat", Arial, sans-serif`;
-      const fw = ctx.measureText(faceTxt).width + Math.round(30 * s);
+      ctx.font = `800 ${Math.round(17 * s)}px "Montserrat", Arial, sans-serif`;
+      const fw = ctx.measureText(faceTxt).width + Math.round(26 * s);
       ctx.fillStyle = 'rgba(200, 162, 88, 0.96)';
       roundRect(ctx, badgeX, badgeY, fw, badgeH, badgeR);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = Math.max(1, Math.round(1.2 * s));
-      ctx.stroke();
       ctx.fillStyle = '#1A1918';
       ctx.textBaseline = 'middle';
-      ctx.fillText(faceTxt, badgeX + Math.round(15 * s), badgeY + badgeH / 2);
+      ctx.fillText(faceTxt, badgeX + Math.round(13 * s), badgeY + badgeH / 2);
     }
 
-    // Dải nổi bật GIÁ TỐT góc dưới trái của ảnh nếu có Kích cầu / CT Nhà Đẹp
+    // Dải nổi bật GIÁ TỐT góc dưới trái ảnh (nếu có Kích cầu / CT Nhà Đẹp)
     if (hasPromoRow) {
       const p = item.raw;
       const bestP = Math.min(...[p.giaKC, p.giaND].filter(x => x > 0));
       const pct = calcSavePct(p.giaM2, bestP);
       const promoBadgeTxt = pct > 0 ? `★ GIÁ TỐT · GIẢM ${pct}%` : '★ SẢN PHẨM GIÁ TỐT';
-      ctx.font = `800 ${Math.round(21 * s)}px "Montserrat", Arial, sans-serif`;
-      const pw = ctx.measureText(promoBadgeTxt).width + Math.round(38 * s);
-      const ph = Math.round(48 * s);
-      const px = Math.round(26 * s);
-      const py = imgH - ph - Math.round(22 * s);
+      ctx.font = `800 ${Math.round(19 * s)}px "Montserrat", Arial, sans-serif`;
+      const pw = ctx.measureText(promoBadgeTxt).width + Math.round(34 * s);
+      const ph = Math.round(42 * s);
+      const px = Math.round(24 * s);
+      const py = imgH - ph - Math.round(20 * s);
       ctx.fillStyle = '#C4161C';
-      roundRect(ctx, px, py, pw, ph, Math.round(10 * s));
+      roundRect(ctx, px, py, pw, ph, Math.round(9 * s));
       ctx.fill();
       ctx.strokeStyle = '#F8DFA8';
-      ctx.lineWidth = Math.max(1.5, Math.round(2 * s));
+      ctx.lineWidth = Math.max(1.2, Math.round(1.6 * s));
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
       ctx.textBaseline = 'middle';
-      ctx.fillText(promoBadgeTxt, px + Math.round(19 * s), py + ph / 2);
+      ctx.fillText(promoBadgeTxt, px + Math.round(17 * s), py + ph / 2);
     }
 
-    // 2. Góc trên BÊN PHẢI ảnh: LOGO ĐỒNG TÂM CHÍNH THỨC (5 thanh nghiêng + Dongtam®)
-    drawDongTamLogoBadge(ctx, W - Math.round(24 * s), Math.round(24 * s), s);
-
-    // Đường chỉ Đỏ Đồng Tâm & Vàng phân tách chân ảnh
-    ctx.fillStyle = '#C4161C';
-    ctx.fillRect(0, imgH, W, Math.round(6 * s));
+    // Đường chỉ Đỏ - Vàng ngăn cách ảnh & chân báo giá
+    ctx.fillStyle = '#9E1B22';
+    ctx.fillRect(0, imgH, W, Math.round(5 * s));
     ctx.fillStyle = '#C8A258';
-    ctx.fillRect(0, imgH + Math.round(6 * s), W, Math.round(2 * s));
+    ctx.fillRect(0, imgH + Math.round(5 * s), W, Math.round(2 * s));
 
-    const padX = Math.round(40 * s);
-    let y = imgH + Math.round(30 * s);
+    const padX = Math.round(36 * s);
+    let y = imgH + Math.round(7 * s) + topPad;
 
-    // Tiêu đề thương hiệu + Slogan bên phải
+    // Góc trên bên phải phần chân ảnh: Logo DONGTAM + Vì cuộc sống tươi đẹp
+    drawDongTamWordmark(ctx, W - padX, y - Math.round(4 * s), s, false);
+
+    // Góc trên bên trái phần chân ảnh: Tiêu đề + Mã sản phẩm + Thông số
+    const leftMaxW = W - padX * 2 - Math.round(215 * s);
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#C4161C';
-    ctx.font = `800 ${Math.round(16 * s)}px "Montserrat", Arial, sans-serif`;
-    ctx.fillText('ĐỒNG TÂM BÁO GIÁ · ĐÃ GỒM VAT', padX, y);
+    ctx.fillStyle = '#9E1B22';
+    ctx.font = `800 ${Math.round(14.5 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.fillText('ĐỒNG TÂM BÁO GIÁ · ĐÃ GỒM VAT', padX, y, leftMaxW);
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#8B6922';
-    ctx.font = `italic 600 ${Math.round(16 * s)}px "Montserrat", Arial, sans-serif`;
-    ctx.fillText('Vì cuộc sống tươi đẹp', W - padX, y);
-    ctx.textAlign = 'left';
-
-    // Tên mã gạch + huy hiệu Face bên phải
-    y += Math.round(28 * s);
+    y += eyebrowGap;
     ctx.fillStyle = '#1A1918';
-    ctx.font = `800 ${Math.round(38 * s)}px "Montserrat", Arial, sans-serif`;
-    const codeMaxW = item.faceLabel ? (W - padX * 2 - Math.round(170 * s)) : (W - padX * 2);
-    ctx.fillText(item.code, padX, y, codeMaxW);
+    ctx.font = `800 ${Math.round(33 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.fillText(item.code, padX, y, leftMaxW);
 
-    if (item.faceLabel) {
-      const fTag = item.faceLabel;
-      ctx.font = `700 ${Math.round(19 * s)}px "Montserrat", Arial, sans-serif`;
-      const ftw = ctx.measureText(fTag).width + Math.round(28 * s);
-      const fth = Math.round(36 * s);
-      const fx = W - padX - ftw;
-      const fy = y + Math.round(4 * s);
-      ctx.fillStyle = '#FCF7EC';
-      ctx.strokeStyle = '#C8A258';
-      ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
-      roundRect(ctx, fx, fy, ftw, fth, Math.round(999 * s));
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#8B6922';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(fTag, fx + Math.round(14 * s), fy + fth / 2);
-      ctx.textBaseline = 'top';
-    }
-
-    // Dòng quy cách kỹ thuật
-    y += Math.round(50 * s);
+    y += codeGap;
     ctx.fillStyle = '#56524C';
-    ctx.font = `500 ${Math.round(20 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `500 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.fillText(item.specLine || '', padX, y, W - padX * 2);
 
-    const gap = Math.round(14 * s);
+    y += specGap;
+    const gap = Math.round(12 * s);
 
-    // HÀNG 1 (NẾU CÓ): LÀM NỔI BẬT GIÁ KÍCH CẦU & CT NHÀ ĐẸP
+    // HÀNG 1 (GỌN): GIÁ KÍCH CẦU & CT NHÀ ĐẸP
     if (hasPromoRow) {
-      y += Math.round(38 * s);
       const pW = Math.floor((W - padX * 2 - gap * (promoPills.length - 1)) / promoPills.length);
-      const pH = Math.round(104 * s);
       promoPills.forEach((pl, idx) => {
         const px = padX + idx * (pW + gap);
         if (pl.tone === 'kc') {
@@ -457,34 +445,40 @@ const DT_EXPORT = (() => {
           ctx.fillStyle = '#FCF5E3';
           ctx.strokeStyle = '#C8A258';
         }
-        ctx.lineWidth = Math.max(1.5, Math.round(2 * s));
-        roundRect(ctx, px, y, pW, pH, Math.round(12 * s));
+        ctx.lineWidth = Math.max(1.2, Math.round(1.6 * s));
+        roundRect(ctx, px, y, pW, promoH, Math.round(10 * s));
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = pl.tone === 'kc' ? '#FDE9B8' : '#8B6922';
-        ctx.font = `800 ${Math.round(16 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.label, px + Math.round(18 * s), y + Math.round(14 * s), pW - Math.round(36 * s));
+        ctx.font = `800 ${Math.round(13.5 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.label, px + Math.round(15 * s), y + Math.round(11 * s), pW - Math.round(30 * s));
 
         ctx.fillStyle = pl.tone === 'kc' ? '#FFFFFF' : '#1A1918';
-        ctx.font = `800 ${Math.round(34 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.val, px + Math.round(18 * s), y + Math.round(38 * s), pW - Math.round(36 * s));
+        ctx.font = `800 ${Math.round(27 * s)}px "Montserrat", Arial, sans-serif`;
+        const valX = px + Math.round(15 * s);
+        const valY = y + Math.round(32 * s);
+        ctx.fillText(pl.val, valX, valY, pW - Math.round(30 * s));
 
         if (pl.sub) {
+          const valW = ctx.measureText(pl.val).width;
           ctx.fillStyle = pl.tone === 'kc' ? 'rgba(255,255,255,0.88)' : '#56524C';
-          ctx.font = `600 ${Math.round(15 * s)}px "Montserrat", Arial, sans-serif`;
-          ctx.fillText(pl.sub, px + Math.round(18 * s), y + Math.round(77 * s), pW - Math.round(36 * s));
+          ctx.font = `600 ${Math.round(14 * s)}px "Montserrat", Arial, sans-serif`;
+          if (promoPills.length === 1 && valX + valW + Math.round(16 * s) < px + pW - Math.round(160 * s)) {
+            ctx.fillText('·  ' + pl.sub, valX + valW + Math.round(14 * s), valY + Math.round(10 * s));
+          } else {
+            ctx.textAlign = 'right';
+            ctx.fillText(pl.sub, px + pW - Math.round(15 * s), valY + Math.round(10 * s), pW * 0.45);
+            ctx.textAlign = 'left';
+          }
         }
       });
-      y += pH + Math.round(14 * s);
-    } else {
-      y += Math.round(42 * s);
+      y += promoH + betweenRowsGap;
     }
 
-    // HÀNG 2: CÁC MỨC GIÁ CHUẨN (NHẬN KHO / ĐI GIAO / NIÊM YẾT)
-    if (basePills.length) {
+    // HÀNG 2 (GỌN): NHẬN TẠI KHO / ĐI GIAO / NIÊM YẾT (KHÔNG GẠCH NGANG)
+    if (hasBaseRow) {
       const bW = Math.floor((W - padX * 2 - gap * (basePills.length - 1)) / basePills.length);
-      const bH = Math.round(88 * s);
       basePills.forEach((pl, idx) => {
         const px = padX + idx * (bW + gap);
         if (pl.tone === 'brand') {
@@ -500,38 +494,26 @@ const DT_EXPORT = (() => {
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#E4DFD5';
         }
-        ctx.lineWidth = Math.max(1, Math.round(1.5 * s));
-        roundRect(ctx, px, y, bW, bH, Math.round(11 * s));
+        ctx.lineWidth = Math.max(1, Math.round(1.3 * s));
+        roundRect(ctx, px, y, bW, baseH, Math.round(9 * s));
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#6B675F';
-        ctx.font = `700 ${Math.round(15 * s)}px "Montserrat", Arial, sans-serif`;
-        ctx.fillText(pl.label, px + Math.round(16 * s), y + Math.round(15 * s), bW - Math.round(32 * s));
+        ctx.font = `700 ${Math.round(12.5 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.label, px + Math.round(14 * s), y + Math.round(11 * s), bW - Math.round(28 * s));
 
         const valColor = (pl.tone === 'brand' || pl.tone === 'brandSoft') ? '#C4161C'
-                       : (pl.tone === 'green' ? '#176B45' : (pl.strike ? '#8A857C' : '#1A1918'));
+                       : (pl.tone === 'green' ? '#176B45' : '#1A1918');
         ctx.fillStyle = valColor;
-        ctx.font = `800 ${Math.round(28 * s)}px "Montserrat", Arial, sans-serif`;
-        const vx = px + Math.round(16 * s);
-        const vy = y + Math.round(42 * s);
-        ctx.fillText(pl.val, vx, vy, bW - Math.round(32 * s));
-
-        // Gạch ngang nhẹ giá Niêm yết nếu có giá Kích cầu / Nhà Đẹp tốt hơn
-        if (pl.strike) {
-          const vw = Math.min(ctx.measureText(pl.val).width, bW - Math.round(32 * s));
-          ctx.strokeStyle = '#8A857C';
-          ctx.lineWidth = Math.max(1.5, Math.round(2 * s));
-          ctx.beginPath();
-          ctx.moveTo(vx, vy + Math.round(15 * s));
-          ctx.lineTo(vx + vw, vy + Math.round(15 * s));
-          ctx.stroke();
-        }
+        ctx.font = `800 ${Math.round(23 * s)}px "Montserrat", Arial, sans-serif`;
+        ctx.fillText(pl.val, px + Math.round(14 * s), y + Math.round(31 * s), bW - Math.round(28 * s));
       });
+      y += baseH;
     }
 
-    // Dải chữ ký tư vấn viên chân cùng
-    const footLineY = H - Math.round(54 * s);
+    // Thanh chữ ký sát gọn phía dưới (không dư khoảng trống)
+    const footLineY = y + preFootGap;
     ctx.strokeStyle = '#E4DFD5';
     ctx.lineWidth = Math.max(1, Math.round(1 * s));
     ctx.beginPath();
@@ -540,19 +522,20 @@ const DT_EXPORT = (() => {
     ctx.stroke();
 
     ctx.fillStyle = '#4A4640';
-    ctx.font = `600 ${Math.round(18 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.font = `600 ${Math.round(16.5 * s)}px "Montserrat", Arial, sans-serif`;
     ctx.textBaseline = 'middle';
-    const sigText = opts.signature ? opts.signature : 'ĐỒNG TÂM BÁO GIÁ · Hotline 1900 63 65 65';
-    ctx.fillText(sigText, padX, footLineY + Math.round(27 * s), W - padX * 2 - Math.round(200 * s));
+    const sigText = opts.signature ? opts.signature : 'ĐỒNG TÂM BÁO GIÁ · Hotline 0798912909';
+    ctx.fillText(sigText, padX, footLineY + sigBarH / 2, W - padX * 2 - Math.round(190 * s));
 
-    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V3.1';
+    const dateStr = new Date().toLocaleDateString('vi-VN') + ' · V3.2';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8A857C';
-    ctx.font = `600 ${Math.round(16 * s)}px "Montserrat", Arial, sans-serif`;
-    ctx.fillText(dateStr, W - padX, footLineY + Math.round(27 * s));
+    ctx.font = `600 ${Math.round(15 * s)}px "Montserrat", Arial, sans-serif`;
+    ctx.fillText(dateStr, W - padX, footLineY + sigBarH / 2);
     ctx.textAlign = 'left';
 
     const out = await canvasToJpegOutputs(canvas);
+    canvas.width = 0; canvas.height = 0;
     const suffix = opts.mode === 'dl' ? '_DL' : (opts.mode === 'km' ? '_GiaTot' : '_NY');
     return { ...out, name: safeBaseName + suffix + '.jpg', allPills: [...promoPills, ...basePills] };
   }
@@ -592,7 +575,7 @@ const DT_EXPORT = (() => {
     }
 
     if (!readyList.length) {
-      throw new Error('Không tải được ảnh từ Google Drive. Hãy chắc chắn đã cập nhật & Triển khai WebAPI_v3.1.gs mới nhất.');
+      throw new Error('Không tải được ảnh từ Google Drive. Hãy kiểm tra lại kết nối hoặc quyền ảnh Drive.');
     }
 
     if (typeof onAuditLog === 'function') {
@@ -604,7 +587,7 @@ const DT_EXPORT = (() => {
       onAuditLog({
         actionType: opts.noPrice ? 'Xuất ảnh gốc (có Logo)' : 'Xuất ảnh báo giá',
         priceMode: opts.noPrice ? 'Không in giá' : (opts.mode === 'dl' ? 'Đại lý + KC + Nhà Đẹp' : opts.mode === 'km' ? 'Nổi bật Giá Tốt' : 'Khách lẻ (Niêm yết)'),
-        quality: opts.quality === 'raw' ? 'Nét cao 1800px' : (opts.quality === 'fast' ? 'Nhanh 1080px' : 'Chuẩn 1440px'),
+        quality: opts.quality === 'raw' ? 'Nét cao 1680px' : (opts.quality === 'fast' ? 'Nhanh 960px' : 'Chuẩn 1280px'),
         signature: opts.signature || '',
         items: logItems
       });

@@ -1,38 +1,23 @@
 // ============================================================================
-// ĐỒNG TÂM BÁO GIÁ V3.1 — APPLICATION LOGIC (app.js)
+// ĐỒNG TÂM BÁO GIÁ V3.2 — APPLICATION LOGIC (app.js)
+// Hỗ trợ đầy đủ 8 ngành hàng: Gạch, Ngói, Gạch kính, Gạch Bông, TBVS, Keo, Bột ron, Sơn nước
 // ============================================================================
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbwpwJGYPM6i4UimJ_Ne8GBHl9nCL3bmHohJDlVc2q9a3z5ugecAQaiUBXrOHXoJdQdW/exec';
 
 // ============================================================================
-// LOGO ĐỒNG TÂM CHÍNH THỨC (VECTOR SVG 5 THANH NGHIÊNG + DONGTAM®)
+// LOGO CHỮ ĐỒNG TÂM CHUẨN (DONGTAM / Vì cuộc sống tươi đẹp)
 // ============================================================================
 function dtLogoSVG(size) {
-  const isLg = size === 'lg';
-  const w = isLg ? 148 : 34;
-  const h = isLg ? 58 : 34;
-  if (!isLg) {
-    return `<svg class="dt-logo-svg" width="${w}" height="${h}" viewBox="0 0 40 40" aria-label="Dongtam">
-      <rect x="1" y="1" width="38" height="38" rx="9" fill="#FDF2F2" stroke="#C8A258" stroke-width="1.2"/>
-      <g transform="translate(8,8) skewX(-12)" fill="#C4161C">
-        <rect x="1"  y="12" width="3.5" height="12" rx="1.4"/>
-        <rect x="6"  y="7"  width="3.5" height="17" rx="1.4"/>
-        <rect x="11" y="3"  width="3.5" height="21" rx="1.4"/>
-        <rect x="16" y="6"  width="3.5" height="18" rx="1.4"/>
-        <rect x="21" y="11" width="3.5" height="13" rx="1.4"/>
-      </g>
+  if (size === 'lg') {
+    return `<svg class="dt-logo-svg" width="210" height="68" viewBox="0 0 240 78" aria-label="DONGTAM">
+      <text x="120" y="39" text-anchor="middle" fill="#9E1B22" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="1">DONGTAM</text>
+      <text x="120" y="64" text-anchor="middle" fill="#8A94A6" font-family="Montserrat,Arial,sans-serif" font-weight="500" font-style="italic" font-size="16">Vì cuộc sống tươi đẹp</text>
     </svg>`;
   }
-  return `<svg class="dt-logo-svg" width="${w}" height="${h}" viewBox="0 0 180 70" aria-label="Dongtam">
-    <g transform="translate(62,4) skewX(-13)" fill="#C4161C">
-      <rect x="0"  y="13" width="6.5" height="16" rx="2.5"/>
-      <rect x="11" y="6"  width="6.5" height="23" rx="2.5"/>
-      <rect x="22" y="1"  width="6.5" height="28" rx="2.5"/>
-      <rect x="33" y="5"  width="6.5" height="24" rx="2.5"/>
-      <rect x="44" y="11" width="6.5" height="18" rx="2.5"/>
-    </g>
-    <text x="90" y="60" text-anchor="middle" fill="#C4161C" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-style="italic" font-size="26">Dongtam</text>
-    <text x="155" y="47" fill="#C4161C" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="11">®</text>
+  return `<svg class="dt-logo-svg" width="30" height="30" viewBox="0 0 36 36" aria-label="DT">
+    <rect x="1" y="1" width="34" height="34" rx="8" fill="#FDF2F2" stroke="#C8A258" stroke-width="1.2"/>
+    <text x="17.5" y="23.5" text-anchor="middle" fill="#9E1B22" font-family="Montserrat,Arial,sans-serif" font-weight="900" font-style="italic" font-size="16">DT</text>
   </svg>`;
 }
 
@@ -64,7 +49,6 @@ const ICONS = {
   user:       '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
   lock:       '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   key:        '<circle cx="8" cy="14" r="3.5"/><path d="M11 11.5 19.5 3M16.5 6l2.5 2.5M14 8.5l2 2"/>',
-  shield:     '<path d="M12 3 4.5 6v6c0 5 3.4 8.2 7.5 9.5 4.1-1.3 7.5-4.5 7.5-9.5V6L12 3Z"/><path d="m9.2 12 2 2 4-4"/>',
   send:       '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/>',
   box:        '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
   truck:      '<path d="M2 7h11v9H2V7Z"/><path d="M13 10h4.5L21 13.5V16h-8v-6Z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
@@ -102,6 +86,11 @@ let lastStockUpdate = '';
 let products = [];
 let ngoiList = [];
 let kinhList = [];
+let gachBongList = [];
+let tbvsList = [];
+let keoList = [];
+let ronList = [];
+let sonList = [];
 
 let cart = JSON.parse(localStorage.getItem('dt_v8_cart') || '[]');
 let gioAnh = JSON.parse(localStorage.getItem('dt_v8_ga') || '[]');
@@ -117,16 +106,18 @@ let onlyPromo = false;
 let onlyImg = false;
 let onlyFav = false;
 let stockFilter = 'all';
-let saleFilter = 'all'; // 'all' | 'kc' | 'nd'
+let saleFilter = 'all';
+let gbFilter = 'all';
+let tbFilter = 'all';
+let ronFilter = 'all';
+let sonFilter = 'all';
 let curPage = 0;
 const PAGE_SIZE = 36;
 
-let curItem = null; // { type: 'gach'|'ngoi'|'kinh', raw }
+let curItem = null; // { type, raw }
 let curSelectedPrice = 0;
 let curSelectedPriceLabel = '';
 let dpUnit = 'm2';
-let adminLogsCache = null;
-let adminSubTab = 'exp';
 
 // ============================================================================
 // TIỆN ÍCH CHUNG
@@ -189,6 +180,13 @@ function pickField(obj, keys) {
   return '';
 }
 
+function guessSonUnit(qc) {
+  const s = String(qc || '').toLowerCase();
+  if (s.includes('40')) return 'bao';
+  if (s.includes('18') || s.includes('20')) return 'thùng';
+  return 'lon';
+}
+
 function getDeviceInfo() {
   const ua = navigator.userAgent || '';
   const isMob = /Mobi|Android|iPhone|iPad/i.test(ua);
@@ -242,7 +240,7 @@ async function handleLoginSubmit(ev) {
       errBox.style.display = 'block';
     }
   } catch (e) {
-    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v3.1.gs.';
+    errBox.textContent = 'Không kết nối được máy chủ Google Apps Script. Hãy kiểm tra triển khai WebAPI_v3.2.gs.';
     errBox.style.display = 'block';
   } finally {
     btn.disabled = false;
@@ -272,6 +270,7 @@ async function handleLogout() {
   localStorage.removeItem('dt_v8_token');
   curUser = null;
   products = []; ngoiList = []; kinhList = [];
+  gachBongList = []; tbvsList = []; keoList = []; ronList = []; sonList = [];
   showLogin('');
   try { await apiPost({ action: 'logout', token: tk }); } catch (e) {}
 }
@@ -282,14 +281,13 @@ function applyRoleUI() {
   chip.className = 'role-chip ' + (curPerms.role === 'ADMIN' ? 'is-admin' : curPerms.role === 'KINH_DOANH' ? 'is-sales' : 'is-dealer');
   el('role-chip-text').textContent = `${curUser.fullName} · ${curPerms.roleLabel}`;
 
-  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V3.1 · ${curPerms.roleLabel.toUpperCase()}`;
+  el('hero-role-eyebrow').textContent = `ĐỒNG TÂM BÁO GIÁ V3.2 · ${curPerms.roleLabel.toUpperCase()}`;
   el('hero-greeting').textContent = `Xin chào, ${curUser.fullName}`;
   el('hero-sub').textContent = curPerms.canSeeStock
-    ? 'Toàn quyền tra cứu giá bán, giá Kích cầu, CT Nhà Đẹp, tồn kho 3 kho SAP & xuất ảnh báo giá.'
-    : 'Tra cứu bảng giá áp dụng, chương trình Kích cầu, CT Nhà Đẹp & xuất ảnh báo giá khách hàng.';
+    ? 'Toàn quyền tra cứu giá bán 8 ngành hàng, giá Kích cầu, CT Nhà Đẹp, tồn kho 3 kho (Long An, Tân Kiên, Bình Dương) & xuất ảnh báo giá.'
+    : 'Tra cứu bảng giá 8 ngành hàng, chương trình Kích cầu, CT Nhà Đẹp & xuất ảnh báo giá khách hàng.';
 
   el('f-stock').style.display = curPerms.canSeeStock ? 'inline-flex' : 'none';
-  el('sb-admin').style.display = curPerms.canSeeLogs ? 'flex' : 'none';
   el('gm-dl').style.display = curPerms.canSeeDealerPrice ? 'block' : 'none';
   if (!curPerms.canSeeDealerPrice && gaMode === 'dl') gaMode = 'le';
   el('ga-sig').value = consultantSig || (curUser.fullName + (curUser.phone ? ' · ' + curUser.phone : ''));
@@ -297,7 +295,7 @@ function applyRoleUI() {
 }
 
 // ============================================================================
-// TẢI DỮ LIỆU TỪ WEBAPI_V3.1
+// TẢI DỮ LIỆU 8 NGÀNH HÀNG TỪ WEBAPI_V3.2
 // ============================================================================
 async function loadData(showMsg) {
   if (!authToken) { showLogin(''); return; }
@@ -317,6 +315,7 @@ async function loadData(showMsg) {
     lastStockUpdate = res.lastStockUpdate || '';
     applyRoleUI();
 
+    // 1. Gạch Ceramic & Porcelain
     products = (res.San_Pham || []).map(r => {
       const ma = String(pickField(r, ['Ma_Gach', 'Ma_SP'])).trim();
       if (!ma) return null;
@@ -347,11 +346,11 @@ async function loadData(showMsg) {
         faceLabel: fmtFace(pickField(r, ['So_Face', 'So_face', 'SO_FACE'])),
         tonKho: hasStockCol ? num(r.Ton_Kho) : null,
         capNhatTon: curPerms.canSeeStock ? String(r.Cap_Nhat_Ton || '').trim() : '',
-        tinhTrangSX: curPerms.canSeeStock ? String(pickField(r, ['San_Xuat', 'Tinh_Trang_San_Xuat'])).trim() : '',
-        tag: String(pickField(r, ['Nhan', 'Tag', 'Ghi_Chu'])).trim()
+        tinhTrangSX: curPerms.canSeeStock ? String(pickField(r, ['San_Xuat', 'Tinh_Trang_San_Xuat'])).trim() : ''
       };
     }).filter(Boolean);
 
+    // 2. Ngói màu
     ngoiList = (res.Ngoi || []).map((r, i) => {
       const code = String(pickField(r, ['Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
       if (!code) return null;
@@ -368,11 +367,11 @@ async function loadData(showMsg) {
         gt: num(pickField(r, ['Gia_Le_Thung_VAT', 'Gia_Niem_Yet_Thung'])),
         giaTaiKho: num(pickField(r, ['DL_Kho_Tu_1500', 'DL_Kho_Duoi_1500', 'Gia_Tai_Kho', 'Gia_Dai_Ly_Kho'])),
         giaDiGiao: num(pickField(r, ['DL_Giao_Tu_1500', 'DL_Giao_Duoi_1500', 'Gia_Di_Giao', 'Gia_Dai_Ly_Giao'])),
-        img: String(pickField(r, ['Link_Anh'])).trim(),
-        tonKho: (curPerms.canSeeStock && r.Ton_Kho !== undefined && r.Ton_Kho !== '') ? num(r.Ton_Kho) : null
+        img: String(pickField(r, ['Link_Anh'])).trim()
       };
     }).filter(Boolean);
 
+    // 3. Gạch kính
     kinhList = (res.Gach_Kinh || []).map((r, i) => {
       const code = String(pickField(r, ['Ma_Hang', 'Ma_SP', 'Ma_Gach', 'Ten_SP'])).trim();
       if (!code) return null;
@@ -386,28 +385,140 @@ async function loadData(showMsg) {
         gv: num(pickField(r, ['Gia_Le_Vien_VAT', 'Gia_Niem_Yet_Vien'])),
         giaTaiKho: num(pickField(r, ['DL_Kho_Tu_50', 'DL_Kho_21_49', 'DL_Kho_Duoi_20', 'Gia_Tai_Kho'])),
         giaDiGiao: num(pickField(r, ['DL_Giao_Tu_50', 'DL_Giao_21_49', 'DL_Giao_Duoi_20', 'Gia_Di_Giao'])),
-        img: String(pickField(r, ['Link_Anh'])).trim(),
-        tonKho: (curPerms.canSeeStock && r.Ton_Kho !== undefined && r.Ton_Kho !== '') ? num(r.Ton_Kho) : null
+        img: String(pickField(r, ['Link_Anh'])).trim()
       };
     }).filter(Boolean);
 
-    const stockNote = curPerms.canSeeStock && lastStockUpdate ? ` · Kho SAP: ${lastStockUpdate}` : '';
-    el('sync-status').textContent = `${products.length} gạch · ${ngoiList.length} ngói · ${kinhList.length} kính${stockNote}`;
+    // 4. Gạch Bông (bỏ qua các dòng ghi chú có Ten_SP rỗng)
+    gachBongList = (res.Gach_Bong || []).map((r, i) => {
+      const ten = String(pickField(r, ['Ten_SP'])).trim();
+      if (!ten) return null;
+      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Gạch bông';
+      const qc = String(pickField(r, ['Quy_Cach_mm', 'Quy_Cach'])).trim();
+      return {
+        id: 'gb_' + i,
+        pl,
+        ten: `${pl} · ${ten}`,
+        shortTen: ten,
+        qc: qc ? qc + ' mm' : '',
+        vienM2: num(pickField(r, ['Vien_Moi_M2'])),
+        giaM2: num(pickField(r, ['Gia_Niem_Yet_M2'])),
+        giaTaiKho: num(pickField(r, ['Gia_Tai_Kho_M2'])),
+        giaDiGiao: num(pickField(r, ['Gia_Di_Giao_M2'])),
+        note: String(pickField(r, ['Ghi_Chu'])).trim(),
+        img: String(pickField(r, ['Link_Anh'])).trim()
+      };
+    }).filter(Boolean);
+
+    // 5. Thiết bị vệ sinh
+    tbvsList = (res.Thiet_Bi_Ve_Sinh || []).map((r, i) => {
+      const ten = String(pickField(r, ['Ten_SP'])).trim();
+      if (!ten) return null;
+      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Thiết bị vệ sinh';
+      const ma = String(pickField(r, ['Ma_Hang'])).trim();
+      const dvt = String(pickField(r, ['DVT'])).trim() || 'Bộ';
+      return {
+        id: 'tb_' + i,
+        pl,
+        ten,
+        ma,
+        dvt,
+        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+        giaTaiKho: num(pickField(r, ['Gia_Tai_Kho'])),
+        giaDiGiao: num(pickField(r, ['Gia_Di_Giao'])),
+        img: String(pickField(r, ['Link_Anh'])).trim()
+      };
+    }).filter(Boolean);
+
+    // 6. Keo dán gạch
+    keoList = (res.Keo_Dan_Gach || []).map((r, i) => {
+      const ten = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
+      if (!ten) return null;
+      return {
+        id: 'keo_' + i,
+        ten,
+        ma: String(pickField(r, ['Ma_SP'])).trim(),
+        qc: String(pickField(r, ['Quy_Cach'])).trim() || '25 kg',
+        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+        khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
+        khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
+        giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
+        giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
+        img: String(pickField(r, ['Link_Anh'])).trim()
+      };
+    }).filter(Boolean);
+
+    // 7. Bột chà ron
+    ronList = (res.Bot_Cha_Ron || []).map((r, i) => {
+      const sp = String(pickField(r, ['San_Pham', 'Ten_SP'])).trim();
+      if (!sp) return null;
+      const maMau = String(pickField(r, ['Ma_Mau'])).trim();
+      const qc = String(pickField(r, ['Quy_Cach'])).trim();
+      return {
+        id: 'ron_' + i,
+        sp,
+        maMau,
+        ten: `${sp} (${qc})`,
+        qc,
+        giaNY: num(pickField(r, ['Gia_Niem_Yet'])),
+        khoDuoi50: num(pickField(r, ['DL_Kho_Duoi_50'])),
+        khoTu50: num(pickField(r, ['DL_Kho_Tu_50'])),
+        giaoDuoi50: num(pickField(r, ['DL_Giao_Duoi_50'])),
+        giaoTu50: num(pickField(r, ['DL_Giao_Tu_50'])),
+        img: String(pickField(r, ['Link_Anh'])).trim()
+      };
+    }).filter(Boolean);
+
+    // 8. Sơn nước & Phụ gia sơn (bỏ qua dòng ghi chú có Ten_SP rỗng)
+    sonList = (res.Son_Nuoc || []).map((r, i) => {
+      const ten = String(pickField(r, ['Ten_SP'])).trim();
+      if (!ten) return null;
+      const pl = String(pickField(r, ['Phan_Loai'])).trim() || 'Sơn nước';
+      const dong = String(pickField(r, ['Dong_SP'])).trim();
+      const base = String(pickField(r, ['Loai_Base'])).trim();
+      const ma = String(pickField(r, ['Ma_SP'])).trim();
+      const qc = String(pickField(r, ['Quy_Cach'])).trim();
+      return {
+        id: 'son_' + i,
+        pl,
+        dong,
+        ten,
+        base,
+        ma,
+        qc,
+        dvt: guessSonUnit(qc),
+        giaNY: num(pickField(r, ['Gia_Niem_Yet_VAT8', 'Gia_Niem_Yet'])),
+        giaC1: num(pickField(r, ['Gia_NPP_C1_Kho_VAT10', 'Gia_Tai_Kho'])),
+        uuDiem: String(pickField(r, ['Uu_Diem_Ghi_Chu'])).trim(),
+        img: String(pickField(r, ['Link_Anh'])).trim()
+      };
+    }).filter(Boolean);
+
+    const totalAll = products.length + ngoiList.length + kinhList.length + gachBongList.length + tbvsList.length + keoList.length + ronList.length + sonList.length;
+    el('sync-status').textContent = `8 ngành · ${totalAll} sản phẩm`;
     if (curPerms.canSeeStock && lastStockUpdate) {
       el('stock-ts-meta').style.display = 'inline';
-      el('stock-ts-meta').textContent = `Cập nhật kho SAP: ${lastStockUpdate}`;
+      el('stock-ts-meta').textContent = `Kho 3 nhà máy: ${lastStockUpdate}`;
     } else {
       el('stock-ts-meta').style.display = 'none';
     }
 
     buildHome();
     buildSizeOptions();
+    buildGachBongChips();
+    buildTBVSChips();
+    buildSonChips();
     renderGach();
     renderNgoi();
     renderKinh();
+    renderGachBong();
+    renderTBVS();
+    renderKeo();
+    renderRon();
+    renderSon();
     renderSale();
     updCounts();
-    if (showMsg) toast('Đã đồng bộ dữ liệu mới nhất!');
+    if (showMsg) toast('Đã đồng bộ đầy đủ 8 ngành hàng mới nhất!');
   } catch (e) {
     el('sync-status').textContent = 'Lỗi đồng bộ dữ liệu';
     toast('Không tải được dữ liệu: ' + e.message);
@@ -433,12 +544,17 @@ function buildHome() {
 
   const cards = [
     { label: 'Sản phẩm Giá tốt', val: saleCnt, sub: `${kcCnt} Kích cầu · ${ndCnt} Nhà Đẹp`, icon: 'tag', fn: "swTab('sale')", promo: true },
-    { label: 'Gạch Ceramic & Porcelain', val: products.length, sub: 'Đầy đủ quy cách', icon: 'tile', fn: "goGach('all','all')" },
-    { label: 'Ngói màu Đồng Tâm', val: ngoiList.length, sub: 'Titan · Alpha · Phụ kiện', icon: 'roof', fn: "swTab('ngoi')" },
-    { label: 'Gạch kính lấy sáng', val: kinhList.length, sub: '19×19×9.5 cm', icon: 'glassblock', fn: "swTab('kinh')" }
+    { label: 'Gạch ốp lát', val: products.length, sub: 'Ceramic & Porcelain', icon: 'tile', fn: "goGach('all','all')" },
+    { label: 'Ngói màu', val: ngoiList.length, sub: 'Titan · Alpha · Phụ kiện', icon: 'roof', fn: "swTab('ngoi')" },
+    { label: 'Gạch kính', val: kinhList.length, sub: '19×19×9.5 cm', icon: 'glassblock', fn: "swTab('kinh')" },
+    { label: 'Gạch Bông', val: gachBongList.length, sub: 'Vuông · Lục giác · Patchwork', icon: 'pattern', fn: "swTab('gachbong')" },
+    { label: 'Thiết bị vệ sinh', val: tbvsList.length, sub: 'Cầu Pearl · Lavabo · Combo', icon: 'sanitary', fn: "swTab('tbvs')" },
+    { label: 'Keo dán gạch', val: keoList.length, sub: 'GECKO bao 25 kg', icon: 'adhesive', fn: "swTab('keo')" },
+    { label: 'Bột chà ron', val: ronList.length, sub: 'GROUTEX 1 kg & 5 kg', icon: 'grout', fn: "swTab('ron')" },
+    { label: 'Sơn nước', val: sonList.length, sub: 'Sơn phủ · Lót · Bột trét · Chống thấm', icon: 'paint', fn: "swTab('son')" }
   ];
   if (curPerms.canSeeStock) {
-    cards.push({ label: 'Sẵn hàng tại 3 kho', val: inStockCnt, sub: lastStockUpdate ? `SAP ${lastStockUpdate}` : 'Long An · Tân Kiên · BD', icon: 'box', fn: "openInStockOnly()" });
+    cards.push({ label: 'Sẵn hàng tại 3 kho', val: inStockCnt, sub: 'Long An · Tân Kiên · Bình Dương', icon: 'box', fn: "openInStockOnly()" });
   }
 
   el('home-kpis').innerHTML = cards.map(c => `
@@ -477,7 +593,6 @@ function swTab(t) {
 
   el('sidebar').classList.remove('open');
   if (t === 'order') renderOrder();
-  if (t === 'admin') loadAdminLogs();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -530,11 +645,11 @@ function openPreset(type) {
 
 function openFutureCat(name) {
   el('sidebar').classList.remove('open');
-  toast(`Ngành "${name}" sẵn sàng mở rộng khi bạn thêm tab tương ứng trong Google Sheets.`);
+  toast(`Ngành "${name}" sẵn sàng mở rộng khi bạn bổ sung bảng giá vào Google Sheets.`);
 }
 
 // ============================================================================
-// RENDER SẢN PHẨM (GẠCH, NGÓI, KÍNH, GIÁ TỐT)
+// RENDER 8 NGÀNH HÀNG + TAB GIÁ TỐT
 // ============================================================================
 function setNganh(n) { curNganh = n; curPage = 0; syncFilters(); renderGach(); }
 
@@ -567,9 +682,10 @@ function syncFilters() {
                                   stockFilter === 'in' ? 'Chỉ hàng còn kho' : 'Sẵn ≥ 50 thùng';
 }
 
+// Chỉ hiển thị tồn kho SAP cho Gạch (khi bằng 0 hiển thị "Liên hệ")
 function stockBadgeHTML(tonKho) {
   if (!curPerms.canSeeStock || tonKho === null || tonKho === undefined) return '';
-  if (tonKho <= 0) return '<div class="stock-pill stock-out"><span class="dot"></span>Hết kho</div>';
+  if (tonKho <= 0) return '<div class="stock-pill stock-out"><span class="dot"></span>Liên hệ</div>';
   if (tonKho <= 20) return `<div class="stock-pill stock-low"><span class="dot"></span>Còn ít · ${Math.round(tonKho)} TH</div>`;
   return `<div class="stock-pill stock-ok"><span class="dot"></span>Còn ${Math.round(tonKho).toLocaleString('vi-VN')} TH</div>`;
 }
@@ -580,22 +696,19 @@ function bestUnitPrice(p) {
   return p.giaM2;
 }
 
+// 1. THẺ GẠCH: bỏ nhãn đỏ đè trên ảnh, gộp % giảm ngay trên thanh KÍCH CẦU / CT NHÀ ĐẸP, KHÔNG gạch giá niêm yết
 function gachCardHTML(p) {
   const picked = gioAnh.some(x => x.id === 'gach:' + p.ma);
   const faved = favSet.has(p.ma);
-  const pctBest = p.hasPromo ? savePct(p.giaM2, p.giaKM) : 0;
-
-  let badgePromo = '';
-  if (p.giaKC > 0 && p.giaND > 0) badgePromo = `★ GIÁ TỐT${pctBest > 0 ? ' -' + pctBest + '%' : ''}`;
-  else if (p.giaKC > 0) badgePromo = `★ KÍCH CẦU${pctBest > 0 ? ' -' + pctBest + '%' : ''}`;
-  else if (p.giaND > 0) badgePromo = `★ CT NHÀ ĐẸP${pctBest > 0 ? ' -' + pctBest + '%' : ''}`;
+  const pctKC = p.giaKC > 0 ? savePct(p.giaM2, p.giaKC) : 0;
+  const pctND = p.giaND > 0 ? savePct(p.giaM2, p.giaND) : 0;
 
   let priceBlock = '';
   if (p.giaKC > 0) {
-    priceBlock += `<div class="promo-strip-kc"><span>KÍCH CẦU</span><b>${fmt(p.giaKC)}</b></div>`;
+    priceBlock += `<div class="promo-strip-kc"><span>KÍCH CẦU${pctKC > 0 ? ' -' + pctKC + '%' : ''}</span><b>${fmt(p.giaKC)}</b></div>`;
   }
   if (p.giaND > 0) {
-    priceBlock += `<div class="promo-strip-nd"><span>CT NHÀ ĐẸP</span><b>${fmt(p.giaND)}</b></div>`;
+    priceBlock += `<div class="promo-strip-nd"><span>CT NHÀ ĐẸP${pctND > 0 ? ' -' + pctND + '%' : ''}</span><b>${fmt(p.giaND)}</b></div>`;
   }
 
   if (curPerms.canSeeDealerPrice && (p.giaTaiKho > 0 || p.giaDiGiao > 0)) {
@@ -606,12 +719,12 @@ function gachCardHTML(p) {
       </div>
       <div class="p-price-sub">
         <span>Niêm yết:</span>
-        <span class="${p.hasPromo ? 'strike' : ''}">${fmt(p.giaM2)}/m²</span>
+        <span>${fmt(p.giaM2)}/m²</span>
       </div>`;
   } else {
     priceBlock += `
       <div class="${p.hasPromo ? 'p-price-sub' : 'p-price-main'}">
-        ${p.hasPromo ? `<span>Niêm yết:</span><span class="strike">${fmt(p.giaM2)}/m²</span>` : `${fmt(p.giaM2)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/m²</span>`}
+        ${p.hasPromo ? `<span>Niêm yết:</span><span>${fmt(p.giaM2)}/m²</span>` : `${fmt(p.giaM2)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/m²</span>`}
       </div>`;
   }
 
@@ -619,7 +732,6 @@ function gachCardHTML(p) {
     <div class="p-card ${p.hasPromo ? 'has-promo' : ''}" onclick="openDetail('gach','${esc(p.ma)}')">
       <div class="p-img">
         ${(p.kt || p.faceLabel) ? `<span class="tag-sz">${esc([p.kt ? p.kt.replace(' cm', '') : '', p.faceLabel].filter(Boolean).join(' · '))}</span>` : ''}
-        ${badgePromo ? `<span class="tag-sale">${esc(badgePromo)}</span>` : ''}
         <div class="card-act-row">
           <button class="mini-fab ${faved ? 'faved' : ''}" title="Ghim mẫu" onclick="toggleFav(event,'${esc(p.ma)}')">${ic('star', 'ic-sm')}</button>
           <button class="mini-fab ${picked ? 'picked' : ''}" title="Thêm vào Giỏ ảnh" onclick="togglePick(event,'gach','${esc(p.ma)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
@@ -674,6 +786,7 @@ function renderGach() {
   el('pag').innerHTML = pagHtml;
 }
 
+// 2. NGÓI MÀU
 function renderNgoi() {
   const q = normVN(el('nq').value.trim());
   const list = ngoiList.filter(n => !q || normVN(`${n.ma} ${n.ten} ${n.pl} ${n.qc}`).includes(q));
@@ -692,7 +805,6 @@ function renderNgoi() {
         <div class="p-body">
           <div class="p-code">${esc(n.ten)}</div>
           <div class="p-desc">${esc(n.qc)} · ${n.vt} viên/thùng</div>
-          ${stockBadgeHTML(n.tonKho)}
           <div class="p-price-box">
             <div class="p-price-brand">${fmt(n.gv)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/viên</span></div>
             <div class="p-price-sub">
@@ -705,6 +817,7 @@ function renderNgoi() {
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu ngói.</div>';
 }
 
+// 3. GẠCH KÍNH
 function renderKinh() {
   el('kcount').textContent = `Hiển thị ${kinhList.length} mã gạch kính`;
   el('kinh-list').innerHTML = kinhList.length ? kinhList.map(k => {
@@ -721,7 +834,6 @@ function renderKinh() {
         <div class="p-body">
           <div class="p-code">${esc(k.ten)}</div>
           <div class="p-desc">${k.vt} viên/thùng</div>
-          ${stockBadgeHTML(k.tonKho)}
           <div class="p-price-box">
             <div class="p-price-brand">${fmt(k.gt)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/thùng</span></div>
             <div class="p-price-sub"><span>Viên: ${fmt(k.gv)}</span>${curPerms.canSeeDealerPrice && k.giaTaiKho > 0 ? `<span>ĐL: <b>${fmt(k.giaTaiKho)}</b></span>` : ''}</div>
@@ -731,6 +843,195 @@ function renderKinh() {
   }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu gạch kính.</div>';
 }
 
+// 4. GẠCH BÔNG
+function buildGachBongChips() {
+  const cats = [...new Set(gachBongList.map(x => x.pl).filter(Boolean))];
+  el('gb-chips').innerHTML = `<button class="chip ${gbFilter === 'all' ? 'on' : ''}" onclick="gbFilter='all';buildGachBongChips();renderGachBong()">Tất cả (${gachBongList.length})</button>` +
+    cats.map(c => `<button class="chip ${gbFilter === c ? 'on' : ''}" onclick="gbFilter='${esc(c)}';buildGachBongChips();renderGachBong()">${esc(c)}</button>`).join('');
+}
+
+function renderGachBong() {
+  const q = normVN((el('gbq')?.value || '').trim());
+  const list = gachBongList.filter(x => {
+    if (gbFilter !== 'all' && x.pl !== gbFilter) return false;
+    if (q && !normVN(`${x.pl} ${x.shortTen} ${x.qc} ${x.note}`).includes(q)) return false;
+    return true;
+  });
+  el('gbcount').textContent = `Hiển thị ${list.length} / ${gachBongList.length} quy cách gạch bông`;
+  el('gb-list').innerHTML = list.length ? list.map(x => {
+    const picked = gioAnh.some(g => g.id === 'gachbong:' + x.id);
+    return `
+      <div class="p-card" onclick="openDetail('gachbong','${esc(x.id)}')">
+        <div class="p-img">
+          <span class="tag-sz">${esc(x.pl)}</span>
+          <div class="card-act-row">
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'gachbong','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          </div>
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('pattern')}<span>${esc(x.qc)}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-code">${esc(x.shortTen)}</div>
+          <div class="p-desc">${esc(x.qc)}${x.vienM2 ? ` · ${x.vienM2} viên/m²` : ''}</div>
+          <div class="p-price-box">
+            ${curPerms.canSeeDealerPrice && x.giaTaiKho > 0
+              ? `<div class="p-price-sub"><span>Kho: <b style="color:var(--brand)">${fmt(x.giaTaiKho)}</b></span><span>Giao: <b>${fmt(x.giaDiGiao)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaM2)}/m²</span></div>`
+              : `<div class="p-price-brand">${fmt(x.giaM2)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/m²</span></div>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy mẫu gạch bông phù hợp.</div>';
+}
+
+// 5. THIẾT BỊ VỆ SINH
+function buildTBVSChips() {
+  const cats = [...new Set(tbvsList.map(x => x.pl).filter(Boolean))];
+  el('tb-chips').innerHTML = `<button class="chip ${tbFilter === 'all' ? 'on' : ''}" onclick="tbFilter='all';buildTBVSChips();renderTBVS()">Tất cả (${tbvsList.length})</button>` +
+    cats.map(c => `<button class="chip ${tbFilter === c ? 'on' : ''}" onclick="tbFilter='${esc(c)}';buildTBVSChips();renderTBVS()">${esc(c)}</button>`).join('');
+}
+
+function renderTBVS() {
+  const q = normVN((el('tbq')?.value || '').trim());
+  const list = tbvsList.filter(x => {
+    if (tbFilter !== 'all' && x.pl !== tbFilter) return false;
+    if (q && !normVN(`${x.pl} ${x.ten} ${x.ma} ${x.dvt}`).includes(q)) return false;
+    return true;
+  });
+  el('tbcount').textContent = `Hiển thị ${list.length} / ${tbvsList.length} sản phẩm thiết bị vệ sinh`;
+  el('tb-list').innerHTML = list.length ? list.map(x => {
+    const picked = gioAnh.some(g => g.id === 'tbvs:' + x.id);
+    return `
+      <div class="p-card" onclick="openDetail('tbvs','${esc(x.id)}')">
+        <div class="p-img">
+          <span class="tag-sz">${esc(x.ma || x.pl)}</span>
+          <div class="card-act-row">
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'tbvs','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          </div>
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('sanitary')}<span>${esc(x.ma || x.pl)}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-code">${esc(x.ten)}</div>
+          <div class="p-desc">${esc(x.pl)}${x.ma ? ' · Mã ' + esc(x.ma) : ''} · ĐVT: ${esc(x.dvt)}</div>
+          <div class="p-price-box">
+            ${curPerms.canSeeDealerPrice && x.giaTaiKho > 0
+              ? `<div class="p-price-sub"><span>Kho: <b style="color:var(--brand)">${fmt(x.giaTaiKho)}</b></span><span>Giao: <b>${fmt(x.giaDiGiao)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/${esc(x.dvt)}</span></div>`
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy thiết bị vệ sinh phù hợp.</div>';
+}
+
+// 6. KEO DÁN GẠCH
+function renderKeo() {
+  el('keocount').textContent = `Hiển thị ${keoList.length} sản phẩm keo dán gạch`;
+  el('keo-list').innerHTML = keoList.length ? keoList.map(x => {
+    const picked = gioAnh.some(g => g.id === 'keo:' + x.id);
+    return `
+      <div class="p-card" onclick="openDetail('keo','${esc(x.id)}')">
+        <div class="p-img">
+          <span class="tag-sz">${esc(x.qc)}</span>
+          <div class="card-act-row">
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'keo','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          </div>
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('adhesive')}<span>${esc(x.ma)}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-code">${esc(x.ten)}</div>
+          <div class="p-desc">Mã: ${esc(x.ma)} · ${esc(x.qc)}/bao</div>
+          <div class="p-price-box">
+            ${curPerms.canSeeDealerPrice && x.khoDuoi50 > 0
+              ? `<div class="p-price-sub"><span>Kho ≥50: <b style="color:var(--brand)">${fmt(x.khoTu50)}</b></span><span>&lt;50: <b>${fmt(x.khoDuoi50)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/bao</span></div>`
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Chưa có dữ liệu keo dán gạch.</div>';
+}
+
+// 7. BỘT CHÀ RON
+function setRonFilter(f) {
+  ronFilter = f;
+  ['all', 'kk', 'thuong', '1kg', '5kg'].forEach(k => el('rf-' + k)?.classList.toggle('on', k === f));
+  renderRon();
+}
+
+function renderRon() {
+  const q = normVN((el('ronq')?.value || '').trim());
+  const list = ronList.filter(x => {
+    const isKK = normVN(x.sp).includes('khang khuan');
+    if (ronFilter === 'kk' && !isKK) return false;
+    if (ronFilter === 'thuong' && isKK) return false;
+    if (ronFilter === '1kg' && !x.qc.includes('1')) return false;
+    if (ronFilter === '5kg' && !x.qc.includes('5')) return false;
+    if (q && !normVN(`${x.sp} ${x.maMau} ${x.qc}`).includes(q)) return false;
+    return true;
+  });
+  el('roncount').textContent = `Hiển thị ${list.length} / ${ronList.length} dòng bột chà ron`;
+  el('ron-list').innerHTML = list.length ? list.map(x => {
+    const picked = gioAnh.some(g => g.id === 'ron:' + x.id);
+    return `
+      <div class="p-card" onclick="openDetail('ron','${esc(x.id)}')">
+        <div class="p-img">
+          <span class="tag-sz">${esc(x.qc)}</span>
+          <div class="card-act-row">
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'ron','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          </div>
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(x.ten)}">` : `<div class="no-img">${ic('grout')}<span>${esc(x.qc)}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-code">${esc(x.sp)}</div>
+          <div class="p-desc">${esc(x.maMau)} · ${esc(x.qc)}/bao</div>
+          <div class="p-price-box">
+            ${curPerms.canSeeDealerPrice && x.khoDuoi50 > 0
+              ? `<div class="p-price-sub"><span>Kho ≥50: <b style="color:var(--brand)">${fmt(x.khoTu50)}</b></span><span>&lt;50: <b>${fmt(x.khoDuoi50)}</b></span></div><div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}/bao</span></div>`
+              : `<div class="p-price-brand">${fmt(x.giaNY)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/bao</span></div>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy bột chà ron phù hợp.</div>';
+}
+
+// 8. SƠN NƯỚC (Đại lý được xem luôn Giá NPP C1 theo yêu cầu)
+function buildSonChips() {
+  const cats = [...new Set(sonList.map(x => x.pl).filter(Boolean))];
+  el('son-chips').innerHTML = `<button class="chip ${sonFilter === 'all' ? 'on' : ''}" onclick="sonFilter='all';buildSonChips();renderSon()">Tất cả (${sonList.length})</button>` +
+    cats.map(c => `<button class="chip ${sonFilter === c ? 'on' : ''}" onclick="sonFilter='${esc(c)}';buildSonChips();renderSon()">${esc(c)}</button>`).join('');
+}
+
+function renderSon() {
+  const q = normVN((el('sonq')?.value || '').trim());
+  const list = sonList.filter(x => {
+    if (sonFilter !== 'all' && x.pl !== sonFilter) return false;
+    if (q && !normVN(`${x.pl} ${x.dong} ${x.ten} ${x.base} ${x.ma} ${x.qc} ${x.uuDiem}`).includes(q)) return false;
+    return true;
+  });
+  el('soncount').textContent = `Hiển thị ${list.length} / ${sonList.length} sản phẩm sơn nước & phụ gia`;
+  el('son-list').innerHTML = list.length ? list.map(x => {
+    const picked = gioAnh.some(g => g.id === 'son:' + x.id);
+    const titleShow = x.base ? `${x.ten} (${x.base})` : x.ten;
+    return `
+      <div class="p-card" onclick="openDetail('son','${esc(x.id)}')">
+        <div class="p-img">
+          <span class="tag-sz">${esc([x.qc, x.base].filter(Boolean).join(' · '))}</span>
+          <div class="card-act-row">
+            <button class="mini-fab ${picked ? 'picked' : ''}" onclick="togglePick(event,'son','${esc(x.id)}')">${ic(picked ? 'check' : 'gallery', 'ic-sm')}</button>
+          </div>
+          ${x.img ? `<img src="${esc(DT_EXPORT.lhUrl(x.img, 540))}" loading="lazy" alt="${esc(titleShow)}">` : `<div class="no-img">${ic('paint')}<span>${esc(x.ma || x.dong)}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-code">${esc(titleShow)}</div>
+          <div class="p-desc">${esc([x.pl, x.ma, x.qc].filter(Boolean).join(' · '))}</div>
+          <div class="p-price-box">
+            ${curPerms.canSeeDealerPrice && x.giaC1 > 0
+              ? `<div class="p-price-sub"><span>NPP C1: <b style="color:var(--brand)">${fmt(x.giaC1)}</b></span><span>${esc(x.qc)}</span></div>${x.giaNY > 0 ? `<div class="p-price-sub"><span>Niêm yết:</span><span>${fmt(x.giaNY)}</span></div>` : ''}`
+              : `<div class="p-price-brand">${fmt(x.giaNY || x.giaC1)} <span style="font-size:10.5px;font-weight:500;color:var(--ink-3)">/${esc(x.dvt)}</span></div>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('') : '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">Không tìm thấy sản phẩm sơn phù hợp.</div>';
+}
+
+// 9. TAB GIÁ TỐT (KÍCH CẦU & CT NHÀ ĐẸP)
 function renderSale() {
   const q = normVN(el('ssq').value.trim());
   const allPromo = products.filter(p => p.hasPromo);
@@ -750,12 +1051,18 @@ function renderSale() {
 }
 
 // ============================================================================
-// CHI TIẾT SẢN PHẨM & MÁY TÍNH QUY ĐỔI (CHỌN ĐƯỢC TỪNG MỨC GIÁ)
+// CHI TIẾT SẢN PHẨM & MÁY TÍNH QUY ĐỔI (CẢ 8 NGÀNH HÀNG)
 // ============================================================================
 function findRaw(type, key) {
   if (type === 'gach') return products.find(p => p.ma === key);
   if (type === 'ngoi') return ngoiList.find(n => n.id === key || n.ma === key);
-  return kinhList.find(k => k.id === key || k.ma === key);
+  if (type === 'kinh') return kinhList.find(k => k.id === key || k.ma === key);
+  if (type === 'gachbong') return gachBongList.find(x => x.id === key);
+  if (type === 'tbvs') return tbvsList.find(x => x.id === key);
+  if (type === 'keo') return keoList.find(x => x.id === key);
+  if (type === 'ron') return ronList.find(x => x.id === key);
+  if (type === 'son') return sonList.find(x => x.id === key);
+  return null;
 }
 
 function openDetail(type, key) {
@@ -763,46 +1070,28 @@ function openDetail(type, key) {
   if (!raw) return;
   curItem = { type, raw };
 
+  el('dp-unit-seg').style.display = 'none';
+  el('dp-room-box').style.display = 'none';
+  el('dp-stock-bar').style.display = 'none';
+
+  const tiles = [];
+
   if (type === 'gach') {
     el('dp-ma').textContent = raw.ma;
     el('dp-sub').textContent = [raw.kt, raw.nh, raw.faceLabel, raw.bm, raw.qc, raw.cn, raw.sap ? 'SAP: ' + raw.sap : ''].filter(Boolean).join(' · ');
     el('dp-unit-seg').style.display = 'grid';
     el('dp-room-box').style.display = 'block';
-    setUnit('m2');
-  } else if (type === 'ngoi') {
-    el('dp-ma').textContent = raw.ten;
-    el('dp-sub').textContent = `${raw.pl} · ${raw.qc} · ${raw.vt} viên/thùng`;
-    el('dp-unit-seg').style.display = 'none';
-    el('dp-room-box').style.display = 'none';
-    el('dp-ul').textContent = 'viên';
-    el('dp-q').value = 100;
-  } else {
-    el('dp-ma').textContent = raw.ten;
-    el('dp-sub').textContent = `${raw.qc} · ${raw.vt} viên/thùng`;
-    el('dp-unit-seg').style.display = 'none';
-    el('dp-room-box').style.display = 'none';
-    el('dp-ul').textContent = 'thùng';
-    el('dp-q').value = 10;
-  }
+    dpUnit = 'm2';
+    el('u-m2').classList.add('on'); el('u-th').classList.remove('on');
+    el('dp-ul').textContent = 'm²';
+    el('dp-q').value = 50;
 
-  if (raw.img) {
-    el('dp-iw').style.display = 'flex';
-    el('dp-img').src = DT_EXPORT.lhUrl(raw.img, 960);
-  } else {
-    el('dp-iw').style.display = 'none';
-  }
+    if (curPerms.canSeeStock && raw.tonKho !== null && raw.tonKho !== undefined) {
+      el('dp-stock-bar').style.display = 'block';
+      const extra = [raw.tinhTrangSX, raw.capNhatTon ? '3 kho (Long An, Tân Kiên, Bình Dương) · ' + raw.capNhatTon : '3 kho (Long An, Tân Kiên, Bình Dương)'].filter(Boolean).join(' · ');
+      el('dp-stock-bar').innerHTML = `${stockBadgeHTML(raw.tonKho)} <span style="font-size:11px;color:var(--ink-3);margin-left:6px">${esc(extra)}</span>`;
+    }
 
-  if (curPerms.canSeeStock && raw.tonKho !== null && raw.tonKho !== undefined) {
-    el('dp-stock-bar').style.display = 'block';
-    const extra = [raw.tinhTrangSX, raw.capNhatTon ? 'Cập nhật: ' + raw.capNhatTon : ''].filter(Boolean).join(' · ');
-    el('dp-stock-bar').innerHTML = `${stockBadgeHTML(raw.tonKho)} <span style="font-size:11px;color:var(--ink-3);margin-left:6px">${esc(extra)}</span>`;
-  } else {
-    el('dp-stock-bar').style.display = 'none';
-  }
-
-  // Xây dựng lưới giá đầy đủ (Kích cầu + CT Nhà Đẹp + Kho + Giao + Niêm yết)
-  const tiles = [];
-  if (type === 'gach') {
     if (raw.giaKC > 0) {
       const pct = savePct(raw.giaM2, raw.giaKC);
       tiles.push({ l: `★ Giá Kích cầu / m²${pct ? ' (-' + pct + '%)' : ''}`, v: raw.giaKC, sub: `${fmt(raw.giaKC * raw.m2)} / thùng`, c: 'kc' });
@@ -817,13 +1106,71 @@ function openDetail(type, key) {
     }
     tiles.push({ l: 'Giá niêm yết / m²', v: raw.giaM2, sub: raw.giaTh > 0 ? `${fmt(raw.giaTh)} / thùng` : '', c: '' });
   } else if (type === 'ngoi') {
+    el('dp-ma').textContent = raw.ten;
+    el('dp-sub').textContent = `${raw.pl} · ${raw.qc} · ${raw.vt} viên/thùng`;
+    el('dp-ul').textContent = 'viên';
+    el('dp-q').value = 100;
     if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) tiles.push({ l: 'Đại lý Nhận kho / viên', v: raw.giaTaiKho, sub: '', c: 'hl' });
     if (curPerms.canSeeDealerPrice && raw.giaDiGiao > 0) tiles.push({ l: 'Đại lý Đi giao / viên', v: raw.giaDiGiao, sub: '', c: 'dl' });
     tiles.push({ l: 'Niêm yết / viên', v: raw.gv, sub: raw.gt > 0 ? `${fmt(raw.gt)} / thùng` : '', c: '' });
-  } else {
+  } else if (type === 'kinh') {
+    el('dp-ma').textContent = raw.ten;
+    el('dp-sub').textContent = `${raw.qc} · ${raw.vt} viên/thùng`;
+    el('dp-ul').textContent = 'thùng';
+    el('dp-q').value = 10;
     if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) tiles.push({ l: 'Đại lý Nhận kho / thùng', v: raw.giaTaiKho, sub: '', c: 'hl' });
     if (curPerms.canSeeDealerPrice && raw.giaDiGiao > 0) tiles.push({ l: 'Đại lý Đi giao / thùng', v: raw.giaDiGiao, sub: '', c: 'dl' });
     tiles.push({ l: 'Niêm yết / thùng', v: raw.gt, sub: raw.gv > 0 ? `${fmt(raw.gv)} / viên` : '', c: '' });
+  } else if (type === 'gachbong') {
+    el('dp-ma').textContent = raw.ten;
+    el('dp-sub').textContent = [raw.qc, raw.vienM2 ? raw.vienM2 + ' viên/m²' : '', raw.note].filter(Boolean).join(' · ');
+    el('dp-ul').textContent = 'm²';
+    el('dp-q').value = 20;
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) tiles.push({ l: 'Đại lý Nhận kho / m²', v: raw.giaTaiKho, sub: '', c: 'hl' });
+    if (curPerms.canSeeDealerPrice && raw.giaDiGiao > 0) tiles.push({ l: 'Đại lý Đi giao / m²', v: raw.giaDiGiao, sub: '', c: 'dl' });
+    tiles.push({ l: 'Giá niêm yết / m²', v: raw.giaM2, sub: 'Đã gồm VAT 8%', c: '' });
+  } else if (type === 'tbvs') {
+    el('dp-ma').textContent = raw.ten;
+    el('dp-sub').textContent = [raw.pl, raw.ma ? 'Mã: ' + raw.ma : '', 'ĐVT: ' + raw.dvt].filter(Boolean).join(' · ');
+    el('dp-ul').textContent = raw.dvt;
+    el('dp-q').value = 1;
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) tiles.push({ l: `Nhận kho / ${raw.dvt}`, v: raw.giaTaiKho, sub: '', c: 'hl' });
+    if (curPerms.canSeeDealerPrice && raw.giaDiGiao > 0) tiles.push({ l: `Đi giao / ${raw.dvt}`, v: raw.giaDiGiao, sub: '', c: 'dl' });
+    tiles.push({ l: `Niêm yết / ${raw.dvt}`, v: raw.giaNY, sub: 'Đã gồm VAT 8%', c: '' });
+  } else if (type === 'keo' || type === 'ron') {
+    el('dp-ma').textContent = raw.ten;
+    el('dp-sub').textContent = type === 'keo'
+      ? `Mã: ${raw.ma} · ${raw.qc}/bao · VAT 8%`
+      : `${raw.maMau} · ${raw.qc}/bao · VAT 8%`;
+    el('dp-ul').textContent = 'bao';
+    el('dp-q').value = 10;
+    if (curPerms.canSeeDealerPrice) {
+      if (raw.khoTu50 > 0) tiles.push({ l: 'ĐL Kho (≥ 50 bao)', v: raw.khoTu50, sub: '', c: 'hl' });
+      if (raw.khoDuoi50 > 0) tiles.push({ l: 'ĐL Kho (< 50 bao)', v: raw.khoDuoi50, sub: '', c: 'hl' });
+      if (raw.giaoTu50 > 0) tiles.push({ l: 'ĐL Giao (≥ 50 bao)', v: raw.giaoTu50, sub: '', c: 'dl' });
+      if (raw.giaoDuoi50 > 0) tiles.push({ l: 'ĐL Giao (< 50 bao)', v: raw.giaoDuoi50, sub: '', c: 'dl' });
+    }
+    tiles.push({ l: 'Giá niêm yết / bao', v: raw.giaNY, sub: 'Đã gồm VAT 8%', c: '' });
+  } else if (type === 'son') {
+    el('dp-ma').textContent = raw.base ? `${raw.ten} (${raw.base})` : raw.ten;
+    el('dp-sub').textContent = [raw.pl, raw.dong, raw.ma ? 'Mã: ' + raw.ma : '', raw.qc, raw.uuDiem].filter(Boolean).join(' · ');
+    el('dp-ul').textContent = raw.dvt;
+    el('dp-q').value = 2;
+    if (curPerms.canSeeDealerPrice && raw.giaC1 > 0) {
+      tiles.push({ l: 'Giá NPP C1 Kho (VAT 10%)', v: raw.giaC1, sub: 'Nhận tại Nhà máy Sơn', c: 'hl' });
+    }
+    if (raw.giaNY > 0) {
+      tiles.push({ l: 'Giá lẻ niêm yết (VAT 8%)', v: raw.giaNY, sub: raw.qc, c: '' });
+    }
+    if (!tiles.length) tiles.push({ l: 'Đơn giá', v: 0, sub: '', c: '' });
+  }
+
+  if (raw.img) {
+    el('dp-iw').style.display = 'flex';
+    el('dp-img').src = DT_EXPORT.lhUrl(raw.img, 960);
+  } else {
+    el('dp-iw').style.display = 'none';
+    el('dp-img').removeAttribute('src');
   }
 
   window._dpTiles = tiles;
@@ -860,7 +1207,10 @@ function setUnit(u) {
 
 function stepQty(d) {
   const inp = el('dp-q');
-  const step = curItem.type === 'gach' ? (dpUnit === 'm2' ? 5 : 1) : (curItem.type === 'ngoi' ? 10 : 5);
+  const step = curItem.type === 'gach' ? (dpUnit === 'm2' ? 5 : 1)
+             : curItem.type === 'ngoi' ? 10
+             : (curItem.type === 'kinh' || curItem.type === 'gachbong' || curItem.type === 'keo' || curItem.type === 'ron') ? 5
+             : 1;
   inp.value = Math.max(1, (parseFloat(inp.value) || 0) + d * step);
   calcDetail();
 }
@@ -882,7 +1232,7 @@ function calcDetail() {
   const q = Math.max(0, parseFloat(el('dp-q').value) || 0);
   const warn = el('dp-stock-warn');
   warn.style.display = 'none';
-  const dg = curSelectedPrice || (type === 'gach' ? bestUnitPrice(raw) : (type === 'ngoi' ? raw.gv : raw.gt));
+  const dg = curSelectedPrice || 0;
 
   if (type === 'gach') {
     const th = dpUnit === 'm2' ? Math.ceil(q / raw.m2) : Math.ceil(q);
@@ -891,13 +1241,24 @@ function calcDetail() {
     el('dp-cv').innerHTML = `Quy đổi: <b>${th} thùng</b> (~ <b>${m2} m²</b>)${kgTxt}<br>Tạm tính (${fmt(dg)}/m²): <b style="color:var(--brand)">${fmt(m2 * dg)}</b>`;
     if (curPerms.canSeeStock && raw.tonKho !== null && th > raw.tonKho) {
       warn.style.display = 'block';
-      warn.textContent = `Cảnh báo tồn kho: Khách cần ${th} thùng nhưng tổng 3 kho hiện còn ${Math.round(raw.tonKho)} thùng.`;
+      warn.textContent = raw.tonKho <= 0
+        ? `Tồn kho 3 kho (Long An, Tân Kiên, Bình Dương): Liên hệ kiểm tra hàng thực tế.`
+        : `Lưu ý tồn kho: Khách cần ${th} thùng nhưng tổng 3 kho hiện còn ${Math.round(raw.tonKho)} thùng.`;
     }
   } else if (type === 'ngoi') {
     const th = Math.ceil(q / raw.vt);
     el('dp-cv').innerHTML = `Số lượng: <b>${Math.round(q)} viên</b> (~ ${th} thùng)<br>Tạm tính (${fmt(dg)}/viên): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
-  } else {
+  } else if (type === 'kinh') {
     el('dp-cv').innerHTML = `Số lượng: <b>${Math.round(q)} thùng</b> (${Math.round(q) * raw.vt} viên)<br>Tạm tính (${fmt(dg)}/thùng): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
+  } else if (type === 'gachbong') {
+    const vienTxt = raw.vienM2 > 0 ? ` (~ ${Math.ceil(q * raw.vienM2).toLocaleString('vi-VN')} viên)` : '';
+    el('dp-cv').innerHTML = `Diện tích: <b>${q} m²</b>${vienTxt}<br>Tạm tính (${fmt(dg)}/m²): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
+  } else if (type === 'tbvs') {
+    el('dp-cv').innerHTML = `Số lượng: <b>${Math.round(q)} ${esc(raw.dvt)}</b><br>Tạm tính (${fmt(dg)}/${esc(raw.dvt)}): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
+  } else if (type === 'keo' || type === 'ron') {
+    el('dp-cv').innerHTML = `Số lượng: <b>${Math.round(q)} bao</b> (${esc(raw.qc)}/bao)<br>Tạm tính (${fmt(dg)}/bao): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
+  } else if (type === 'son') {
+    el('dp-cv').innerHTML = `Số lượng: <b>${Math.round(q)} ${esc(raw.dvt)}</b> (${esc(raw.qc)})<br>Tạm tính (${fmt(dg)}/${esc(raw.dvt)}): <b style="color:var(--brand)">${fmt(q * dg)}</b>`;
   }
 }
 
@@ -929,9 +1290,48 @@ function buildZaloText(type, raw, qtyVal) {
     return lines.join('\n');
   }
   if (type === 'ngoi') {
-    return `ĐỒNG TÂM BÁO GIÁ — NGÓI MÀU\n• Sản phẩm: ${raw.ten}\n• Quy cách: ${raw.qc} (${raw.vt} viên/thùng)\n• Giá niêm yết: ${fmt(raw.gv)}/viên (${fmt(raw.gt)}/thùng)`;
+    const lines = [`ĐỒNG TÂM BÁO GIÁ — NGÓI MÀU`, `• Sản phẩm: ${raw.ten}`, `• Quy cách: ${raw.qc} (${raw.vt} viên/thùng)`, `• Giá niêm yết: ${fmt(raw.gv)}/viên (${fmt(raw.gt)}/thùng)`];
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) lines.push(`• ĐL nhận kho: ${fmt(raw.giaTaiKho)}/viên · ĐL đi giao: ${fmt(raw.giaDiGiao)}/viên`);
+    return lines.join('\n');
   }
-  return `ĐỒNG TÂM BÁO GIÁ — GẠCH KÍNH\n• Mã: ${raw.ten}\n• Quy cách: ${raw.qc} (${raw.vt} viên/thùng)\n• Giá niêm yết: ${fmt(raw.gt)}/thùng (${fmt(raw.gv)}/viên)`;
+  if (type === 'kinh') {
+    const lines = [`ĐỒNG TÂM BÁO GIÁ — GẠCH KÍNH`, `• Mã: ${raw.ten}`, `• Quy cách: ${raw.qc} (${raw.vt} viên/thùng)`, `• Giá niêm yết: ${fmt(raw.gt)}/thùng (${fmt(raw.gv)}/viên)`];
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) lines.push(`• ĐL nhận kho: ${fmt(raw.giaTaiKho)}/thùng · ĐL đi giao: ${fmt(raw.giaDiGiao)}/thùng`);
+    return lines.join('\n');
+  }
+  if (type === 'gachbong') {
+    const lines = [`ĐỒNG TÂM BÁO GIÁ — GẠCH BÔNG (VAT 8%)`, `• Sản phẩm: ${raw.ten}`, `• Quy cách: ${raw.qc}${raw.vienM2 ? ' (' + raw.vienM2 + ' viên/m²)' : ''}`, `• Giá niêm yết: ${fmt(raw.giaM2)}/m²`];
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) lines.push(`• ĐL nhận kho: ${fmt(raw.giaTaiKho)}/m² · ĐL đi giao: ${fmt(raw.giaDiGiao)}/m²`);
+    return lines.join('\n');
+  }
+  if (type === 'tbvs') {
+    const lines = [`ĐỒNG TÂM BÁO GIÁ — THIẾT BỊ VỆ SINH (VAT 8%)`, `• Sản phẩm: ${raw.ten}${raw.ma ? ' (' + raw.ma + ')' : ''}`, `• Phân loại: ${raw.pl} · ĐVT: ${raw.dvt}`, `• Giá niêm yết: ${fmt(raw.giaNY)}/${raw.dvt}`];
+    if (curPerms.canSeeDealerPrice && raw.giaTaiKho > 0) lines.push(`• ĐL nhận kho: ${fmt(raw.giaTaiKho)}/${raw.dvt} · ĐL đi giao: ${fmt(raw.giaDiGiao)}/${raw.dvt}`);
+    return lines.join('\n');
+  }
+  if (type === 'keo' || type === 'ron') {
+    const lines = [
+      `ĐỒNG TÂM BÁO GIÁ — ${type === 'keo' ? 'KEO DÁN GẠCH' : 'BỘT CHÀ RON'} (VAT 8%)`,
+      `• Sản phẩm: ${raw.ten}`,
+      type === 'keo' ? `• Mã SP: ${raw.ma} · Quy cách: ${raw.qc}/bao` : `• ${raw.maMau} · Quy cách: ${raw.qc}/bao`,
+      `• Giá niêm yết: ${fmt(raw.giaNY)}/bao`
+    ];
+    if (curPerms.canSeeDealerPrice && raw.khoDuoi50 > 0) {
+      lines.push(`• ĐL Kho: ${fmt(raw.khoDuoi50)} (<50 bao) · ${fmt(raw.khoTu50)} (≥50 bao)`);
+      lines.push(`• ĐL Giao: ${fmt(raw.giaoDuoi50)} (<50 bao) · ${fmt(raw.giaoTu50)} (≥50 bao)`);
+    }
+    return lines.join('\n');
+  }
+  const titleShow = raw.base ? `${raw.ten} (${raw.base})` : raw.ten;
+  const lines = [
+    'ĐỒNG TÂM BÁO GIÁ — SƠN NƯỚC & PHỤ GIA',
+    `• Sản phẩm: ${titleShow}`,
+    `• Phân loại: ${raw.pl}${raw.ma ? ' · Mã: ' + raw.ma : ''} · Quy cách: ${raw.qc}`
+  ];
+  if (raw.giaNY > 0) lines.push(`• Giá lẻ niêm yết (VAT 8%): ${fmt(raw.giaNY)}/${raw.dvt}`);
+  if (curPerms.canSeeDealerPrice && raw.giaC1 > 0) lines.push(`• Giá NPP C1 nhận kho (VAT 10%): ${fmt(raw.giaC1)}/${raw.dvt}`);
+  if (raw.uuDiem) lines.push(`• Ghi chú: ${raw.uuDiem}`);
+  return lines.join('\n');
 }
 
 function copyCurrentZalo() {
@@ -957,15 +1357,49 @@ function makeGaObj(type, raw) {
     return {
       id: 'ngoi:' + raw.id, type, key: raw.id, code: raw.ten,
       size: raw.pl, faceLabel: '', img: raw.img,
-      specLine: `${raw.qc} · ${raw.vt} viên/thùng`,
-      raw
+      specLine: `${raw.qc} · ${raw.vt} viên/thùng`, raw
     };
   }
+  if (type === 'kinh') {
+    return {
+      id: 'kinh:' + raw.id, type, key: raw.id, code: raw.ten,
+      size: raw.qc, faceLabel: '', img: raw.img,
+      specLine: `${raw.qc} · ${raw.vt} viên/thùng`, raw
+    };
+  }
+  if (type === 'gachbong') {
+    return {
+      id: 'gachbong:' + raw.id, type, key: raw.id, code: raw.ten,
+      size: raw.qc, faceLabel: '', img: raw.img,
+      specLine: [raw.qc, raw.vienM2 ? raw.vienM2 + ' viên/m²' : '', raw.note].filter(Boolean).join(' · '), raw
+    };
+  }
+  if (type === 'tbvs') {
+    return {
+      id: 'tbvs:' + raw.id, type, key: raw.id, code: raw.ten,
+      size: raw.ma || raw.pl, faceLabel: '', img: raw.img,
+      specLine: [raw.pl, raw.ma ? 'Mã ' + raw.ma : '', 'ĐVT: ' + raw.dvt].filter(Boolean).join(' · '), raw
+    };
+  }
+  if (type === 'keo') {
+    return {
+      id: 'keo:' + raw.id, type, key: raw.id, code: raw.ten,
+      size: raw.qc, faceLabel: '', img: raw.img,
+      specLine: `Mã ${raw.ma} · Quy cách ${raw.qc}/bao`, raw
+    };
+  }
+  if (type === 'ron') {
+    return {
+      id: 'ron:' + raw.id, type, key: raw.id, code: raw.ten,
+      size: raw.qc, faceLabel: '', img: raw.img,
+      specLine: `${raw.maMau} · ${raw.qc}/bao`, raw
+    };
+  }
+  const titleShow = raw.base ? `${raw.ten} (${raw.base})` : raw.ten;
   return {
-    id: 'kinh:' + raw.id, type, key: raw.id, code: raw.ten,
-    size: raw.qc, faceLabel: '', img: raw.img,
-    specLine: `${raw.qc} · ${raw.vt} viên/thùng`,
-    raw
+    id: 'son:' + raw.id, type: 'son', key: raw.id, code: titleShow,
+    size: [raw.qc, raw.base].filter(Boolean).join(' · '), faceLabel: '', img: raw.img,
+    specLine: [raw.pl, raw.ma, raw.qc].filter(Boolean).join(' · '), raw
   };
 }
 
@@ -985,7 +1419,12 @@ function togglePick(ev, type, key) {
   }
   localStorage.setItem('dt_v8_ga', JSON.stringify(gioAnh));
   updCounts();
-  renderGach(); renderNgoi(); renderKinh(); renderSale();
+  rerenderAllGrids();
+}
+
+function rerenderAllGrids() {
+  renderGach(); renderNgoi(); renderKinh(); renderGachBong();
+  renderTBVS(); renderKeo(); renderRon(); renderSon(); renderSale();
 }
 
 function toggleFav(ev, ma) {
@@ -1014,7 +1453,7 @@ function renderGaList() {
   const items = resolveGaItems();
   const listEl = el('ga-list');
   if (!items.length) {
-    listEl.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--ink-3)">Chưa chọn mẫu ảnh nào.<br>Bấm biểu tượng khung ảnh ở góc trên phải mỗi thẻ gạch để thêm vào đây.</div>';
+    listEl.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--ink-3)">Chưa chọn mẫu ảnh nào.<br>Bấm biểu tượng khung ảnh ở góc trên phải mỗi thẻ sản phẩm để thêm vào đây.</div>';
     el('ga-opts').style.display = 'none';
     el('ga-foot').style.display = 'none';
     return;
@@ -1026,8 +1465,12 @@ function renderGaList() {
     const parts = [];
     if (r.giaKC > 0) parts.push(`KC: ${fmt(r.giaKC)}`);
     if (r.giaND > 0) parts.push(`Nhà Đẹp: ${fmt(r.giaND)}`);
-    if (gaMode === 'dl' && curPerms.canSeeDealerPrice && r.giaTaiKho > 0) parts.push(`Kho: ${fmt(r.giaTaiKho)}`);
-    if (!parts.length) parts.push(`NY: ${fmt(r.giaM2 || r.gv || r.gt)}`);
+    if (gaMode === 'dl' && curPerms.canSeeDealerPrice) {
+      if (r.giaTaiKho > 0) parts.push(`Kho: ${fmt(r.giaTaiKho)}`);
+      else if (r.khoTu50 > 0) parts.push(`Kho ≥50: ${fmt(r.khoTu50)}`);
+      else if (r.giaC1 > 0) parts.push(`NPP C1: ${fmt(r.giaC1)}`);
+    }
+    if (!parts.length) parts.push(`NY: ${fmt(r.giaM2 || r.gv || r.gt || r.giaNY || r.giaC1)}`);
     return `
       <div class="ga-item">
         <img class="ga-thumb" src="${esc(DT_EXPORT.lhUrl(it.img, 180))}" alt=""/>
@@ -1043,13 +1486,13 @@ function renderGaList() {
 function removeGa(i) {
   gioAnh.splice(i, 1);
   localStorage.setItem('dt_v8_ga', JSON.stringify(gioAnh));
-  updCounts(); renderGaList(); renderGach(); renderSale();
+  updCounts(); renderGaList(); rerenderAllGrids();
 }
 
 function clearGioAnh() {
   gioAnh = [];
   localStorage.setItem('dt_v8_ga', '[]');
-  updCounts(); renderGaList(); renderGach(); renderSale();
+  updCounts(); renderGaList(); rerenderAllGrids();
 }
 
 function setGaMode(m) {
@@ -1087,9 +1530,7 @@ function sendExportAudit(auditPayload) {
     device: getDeviceInfo()
   }).then(r => {
     if (r && r.status === 'OK') {
-      el('pv-sub').textContent = r.emailSent
-        ? 'Đã ghi nhật ký vào Google Sheets & gửi email báo quản trị.'
-        : 'Đã ghi nhật ký xuất ảnh vào Google Sheets.';
+      el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi sang Zalo hoặc lưu về máy.';
     }
   }).catch(() => {});
 }
@@ -1126,9 +1567,8 @@ async function executeExport(items, noPrice) {
 
     closeModals();
     el('pv-title').textContent = `Đã tạo ${list.length} ảnh ĐỒNG TÂM BÁO GIÁ` + (failedCodes.length ? ` (${failedCodes.length} mã lỗi ảnh)` : '');
-    el('pv-sub').textContent = 'Đang đồng bộ nhật ký & thông báo email...';
+    el('pv-sub').textContent = 'Ảnh đã sẵn sàng gửi sang Zalo hoặc lưu về máy.';
 
-    // Dùng dataUrl cho <img> để iPhone/Zalo nhấn giữ Lưu/Gửi ảnh trực tiếp không bao giờ bị lỗi blob:
     el('pv-grid').innerHTML = list.map((o, i) => `
       <div class="pv-card">
         <img src="${o.dataUrl}" alt="${esc(o.name)}"/>
@@ -1147,7 +1587,6 @@ async function executeExport(items, noPrice) {
   }
 }
 
-// Chia sẻ chuẩn iOS / Android / Zalo: CHỈ truyền { files } (không kèm title/text) để Zalo nhận đủ ảnh!
 async function shareFilesSafely(files) {
   if (!files || !files.length) return;
   if (!navigator.share) {
@@ -1160,10 +1599,10 @@ async function shareFilesSafely(files) {
     }
     await navigator.share({ files });
   } catch (err) {
-    if (err && err.name === 'AbortError') return; // Người dùng tự đóng bảng chia sẻ
+    if (err && err.name === 'AbortError') return;
     console.warn('[DT-Share] Share error:', err);
     if (files.length > 1) {
-      toast('Thiết bị/Zalo hạn chế gửi nhiều ảnh 1 lúc. Hãy bấm nút "Gửi" ở từng ảnh hoặc nhấn giữ ảnh để Lưu!', 4800);
+      toast('Zalo hạn chế gửi nhiều ảnh 1 lúc. Hãy bấm "Gửi" từng ảnh hoặc nhấn giữ ảnh để Lưu!', 4800);
     } else {
       toast('Khung trình duyệt Zalo chặn nút Gửi. Hãy nhấn giữ trực tiếp vào ảnh → Lưu/Chia sẻ, hoặc mở bằng Safari/Chrome!', 5000);
     }
@@ -1171,8 +1610,7 @@ async function shareFilesSafely(files) {
 }
 
 async function triggerNativeShare() {
-  const files = DT_EXPORT.getReadyFiles();
-  await shareFilesSafely(files);
+  await shareFilesSafely(DT_EXPORT.getReadyFiles());
 }
 
 async function shareSingleImg(i) {
@@ -1192,10 +1630,11 @@ async function copyReadyImg(i) {
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     c.getContext('2d').drawImage(img, 0, 0);
     const pngBlob = await new Promise(r => c.toBlob(r, 'image/png'));
+    c.width = 0; c.height = 0;
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
     toast('Đã copy ảnh! Dán (Ctrl+V) thẳng vào Zalo.');
   } catch (e) {
-    toast('Thiết bị không hỗ trợ Copy ảnh tự động — hãy bấm nút "Gửi" hoặc nhấn giữ trực tiếp vào ảnh!', 3800);
+    toast('Thiết bị không hỗ trợ Copy ảnh tự động — hãy bấm "Gửi" hoặc nhấn giữ ảnh!', 3800);
   }
 }
 
@@ -1217,29 +1656,40 @@ function downloadAllReady() {
 }
 
 // ============================================================================
-// ĐƠN HÀNG, GỢI Ý XE TẢI & LƯU 2 CHIỀU VỀ SHEETS
+// ĐƠN HÀNG, GỢI Ý XE TẢI & LƯU 2 CHIỀU VỀ SHEETS (CẢ 8 NGÀNH HÀNG)
 // ============================================================================
 function addCurrentToOrder() {
   if (!curItem) return;
   const { type, raw } = curItem;
   const q = Math.max(1, parseFloat(el('dp-q').value) || 1);
-  const dg = curSelectedPrice || (type === 'gach' ? bestUnitPrice(raw) : (type === 'ngoi' ? raw.gv : raw.gt));
+  const dg = curSelectedPrice || 0;
 
+  let itemObj;
   if (type === 'gach') {
     const th = Math.max(1, dpUnit === 'm2' ? Math.ceil(q / raw.m2) : Math.ceil(q));
-    const idx = cart.findIndex(c => c.type === 'gach' && c.ma === raw.ma);
-    if (idx >= 0) { cart[idx].qty += th; cart[idx].gia = dg; }
-    else cart.push({ type: 'gach', ma: raw.ma, ten: raw.ma, sub: raw.kt, unit: 'thùng', m2: raw.m2, kg: raw.kg, qty: th, gia: dg });
+    itemObj = { type: 'gach', ma: raw.ma, ten: raw.ma, sub: raw.kt, unit: 'thùng', m2: raw.m2, kg: raw.kg, qty: th, gia: dg || bestUnitPrice(raw) };
   } else if (type === 'ngoi') {
-    const sl = Math.round(q);
-    const idx = cart.findIndex(c => c.type === 'ngoi' && c.ma === raw.id);
-    if (idx >= 0) { cart[idx].qty += sl; cart[idx].gia = dg; }
-    else cart.push({ type: 'ngoi', ma: raw.id, ten: raw.ten, sub: raw.qc, unit: 'viên', m2: 1, kg: 0, qty: sl, gia: dg });
+    itemObj = { type: 'ngoi', ma: raw.id, ten: raw.ten, sub: raw.qc, unit: 'viên', m2: 1, kg: 0, qty: Math.round(q), gia: dg || raw.gv };
+  } else if (type === 'kinh') {
+    itemObj = { type: 'kinh', ma: raw.id, ten: raw.ten, sub: raw.qc, unit: 'thùng', m2: 1, kg: 0, qty: Math.round(q), gia: dg || raw.gt };
+  } else if (type === 'gachbong') {
+    itemObj = { type: 'gachbong', ma: raw.id, ten: raw.ten, sub: raw.qc, unit: 'm²', m2: 1, kg: 0, qty: +q.toFixed(2), gia: dg || raw.giaM2 };
+  } else if (type === 'tbvs') {
+    itemObj = { type: 'tbvs', ma: raw.id, ten: raw.ten, sub: raw.ma || raw.pl, unit: raw.dvt, m2: 1, kg: 0, qty: Math.round(q), gia: dg || raw.giaNY };
+  } else if (type === 'keo' || type === 'ron') {
+    const kgBao = num(raw.qc);
+    itemObj = { type, ma: raw.id, ten: raw.ten, sub: raw.ma || raw.maMau, unit: 'bao', m2: 1, kg: kgBao, qty: Math.round(q), gia: dg || raw.giaNY };
   } else {
-    const sl = Math.round(q);
-    const idx = cart.findIndex(c => c.type === 'kinh' && c.ma === raw.id);
-    if (idx >= 0) { cart[idx].qty += sl; cart[idx].gia = dg; }
-    else cart.push({ type: 'kinh', ma: raw.id, ten: raw.ten, sub: raw.qc, unit: 'thùng', m2: 1, kg: 0, qty: sl, gia: dg });
+    const titleShow = raw.base ? `${raw.ten} (${raw.base})` : raw.ten;
+    itemObj = { type: 'son', ma: raw.id, ten: titleShow, sub: [raw.ma, raw.qc].filter(Boolean).join(' · '), unit: raw.dvt, m2: 1, kg: 0, qty: Math.round(q), gia: dg || raw.giaNY || raw.giaC1 };
+  }
+
+  const idx = cart.findIndex(c => c.type === itemObj.type && c.ma === itemObj.ma);
+  if (idx >= 0) {
+    cart[idx].qty = +(cart[idx].qty + itemObj.qty).toFixed(2);
+    cart[idx].gia = itemObj.gia;
+  } else {
+    cart.push(itemObj);
   }
   saveCart();
   closeModals();
@@ -1284,7 +1734,7 @@ function renderOrder() {
           <button class="btn-ghost" style="color:var(--rose);padding:4px 8px" onclick="cart.splice(${i},1);saveCart();renderOrder()">Xóa</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:6px">
-          <div><label style="font-size:10.5px;color:var(--ink-3)">${lblQ}</label><input type="number" min="1" class="inp" value="${c.qty}" onchange="cart[${i}].qty=Math.max(1,Math.round(+this.value||1));saveCart();renderOrder()"/></div>
+          <div><label style="font-size:10.5px;color:var(--ink-3)">${lblQ}</label><input type="number" min="1" step="any" class="inp" value="${c.qty}" onchange="cart[${i}].qty=Math.max(1,+this.value||1);saveCart();renderOrder()"/></div>
           <div><label style="font-size:10.5px;color:var(--ink-3)">${lblP}</label><input type="number" step="500" class="inp" value="${c.gia}" onchange="cart[${i}].gia=Math.max(0,+this.value||0);saveCart();renderOrder()"/></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px">
@@ -1371,15 +1821,15 @@ function printOrderPDF() {
     rowsHtml += `<tr><td>${i + 1}</td><td><b>${esc(c.ten)}</b><br><small>${esc(c.sub)}</small></td><td>${u}</td><td>${fmt(c.gia)}</td><td><b>${fmt(tt)}</b></td></tr>`;
   });
   el('print-area').innerHTML = `
-    <div style="border-bottom:3px solid #C4161C;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end">
-      <div><div style="font-size:11px;letter-spacing:1.8px;color:#C4161C;font-weight:800">ĐỒNG TÂM BÁO GIÁ · VÌ CUỘC SỐNG TƯƠI ĐẸP</div><h2 style="color:#1A1918;margin-top:3px">BẢNG BÁO GIÁ SẢN PHẨM</h2></div>
+    <div style="border-bottom:3px solid #9E1B22;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end">
+      <div><div style="font-size:11px;letter-spacing:1.8px;color:#9E1B22;font-weight:800">DONGTAM · VÌ CUỘC SỐNG TƯƠI ĐẸP · HOTLINE 0798912909</div><h2 style="color:#1A1918;margin-top:3px">BẢNG BÁO GIÁ SẢN PHẨM</h2></div>
       <div style="text-align:right;font-size:11.5px;color:#56524C">Ngày lập: ${new Date().toLocaleDateString('vi-VN')}<br>Người lập: ${esc(curUser ? curUser.fullName : '')}</div>
     </div>
     <p><b>Khách hàng:</b> ${esc(ten)}${sdt ? ' · <b>SĐT:</b> ' + esc(sdt) : ''}</p>
     ${dc ? `<p><b>Địa chỉ giao hàng:</b> ${esc(dc)}</p>` : ''}
     <table><thead><tr><th>#</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
     <tbody>${rowsHtml}</tbody>
-    <tfoot><tr><td colspan="4" style="text-align:right"><b>TỔNG CỘNG (ĐÃ GỒM VAT)</b></td><td><b style="color:#C4161C">${fmt(tot)}</b></td></tr></tfoot></table>
+    <tfoot><tr><td colspan="4" style="text-align:right"><b>TỔNG CỘNG (ĐÃ GỒM VAT)</b></td><td><b style="color:#9E1B22">${fmt(tot)}</b></td></tr></tfoot></table>
     ${nt ? `<p style="margin-top:12px"><b>Ghi chú:</b> ${esc(nt)}</p>` : ''}`;
   window.print();
 }
@@ -1403,7 +1853,7 @@ function clearOrder() {
 }
 
 // ============================================================================
-// TÌM NHANH ZALO (CTRL+K)
+// TÌM NHANH ZALO (CTRL+K) TRÊN CẢ 8 NGÀNH HÀNG
 // ============================================================================
 function openQuickSearch() {
   el('zn-in').value = '';
@@ -1429,7 +1879,26 @@ function renderQuickSearch() {
   kinhList.forEach(k => {
     if (normVN(`${k.ma} ${k.ten}`).includes(q)) hits.push({ type: 'kinh', lb: k.ten, sub: k.qc, pr: k.gt, raw: k });
   });
-  window._znHits = hits.slice(0, 15);
+  gachBongList.forEach(g => {
+    if (normVN(`${g.pl} ${g.shortTen} ${g.qc}`).includes(q)) hits.push({ type: 'gachbong', lb: g.ten, sub: g.qc, pr: curPerms.canSeeDealerPrice && g.giaTaiKho ? g.giaTaiKho : g.giaM2, raw: g });
+  });
+  tbvsList.forEach(t => {
+    if (normVN(`${t.pl} ${t.ten} ${t.ma}`).includes(q)) hits.push({ type: 'tbvs', lb: t.ten, sub: [t.pl, t.ma].filter(Boolean).join(' · '), pr: curPerms.canSeeDealerPrice && t.giaTaiKho ? t.giaTaiKho : t.giaNY, raw: t });
+  });
+  keoList.forEach(k => {
+    if (normVN(`keo ${k.ten} ${k.ma}`).includes(q)) hits.push({ type: 'keo', lb: k.ten, sub: `${k.ma} · ${k.qc}`, pr: curPerms.canSeeDealerPrice && k.khoTu50 ? k.khoTu50 : k.giaNY, raw: k });
+  });
+  ronList.forEach(r => {
+    if (normVN(`ron ${r.sp} ${r.maMau} ${r.qc}`).includes(q)) hits.push({ type: 'ron', lb: r.ten, sub: r.maMau, pr: curPerms.canSeeDealerPrice && r.khoTu50 ? r.khoTu50 : r.giaNY, raw: r });
+  });
+  sonList.forEach(s => {
+    if (normVN(`son ${s.pl} ${s.dong} ${s.ten} ${s.base} ${s.ma} ${s.qc}`).includes(q)) {
+      const lb = s.base ? `${s.ten} (${s.base})` : s.ten;
+      hits.push({ type: 'son', lb, sub: [s.pl, s.ma, s.qc].filter(Boolean).join(' · '), pr: (curPerms.canSeeDealerPrice && s.giaC1) ? s.giaC1 : (s.giaNY || s.giaC1), raw: s });
+    }
+  });
+
+  window._znHits = hits.slice(0, 18);
   el('zn-ls').innerHTML = window._znHits.length ? window._znHits.map((h, i) => `
     <div style="padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px" onclick="pickQuick(${i})">
       <div><b>${esc(h.lb)}</b> ${h.promo ? '<span style="font-size:10px;background:var(--brand);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700">GIÁ TỐT</span>' : ''}<div style="font-size:11px;color:var(--ink-3)">${esc(h.sub)}</div></div>
@@ -1446,55 +1915,6 @@ function pickQuick(i) {
 }
 
 // ============================================================================
-// QUẢN TRỊ & NHẬT KÝ (ADMIN ONLY)
-// ============================================================================
-async function loadAdminLogs() {
-  if (!curPerms.canSeeLogs) return;
-  el('admin-tbl-wrap').innerHTML = 'Đang tải nhật ký từ Google Sheets...';
-  try {
-    const res = await apiPost({ action: 'getLogs', token: authToken });
-    if (res.status === 'OK') {
-      adminLogsCache = res;
-      renderAdminTable();
-    } else {
-      el('admin-tbl-wrap').innerHTML = esc(res.message || 'Không có quyền truy cập.');
-    }
-  } catch (e) {
-    el('admin-tbl-wrap').innerHTML = 'Lỗi tải nhật ký.';
-  }
-}
-
-function swAdminSub(sub) {
-  adminSubTab = sub;
-  ['exp', 'log', 'ord'].forEach(k => el('al-' + k).className = 'chip ' + (k === sub ? 'on-brand' : ''));
-  renderAdminTable();
-}
-
-function renderAdminTable() {
-  if (!adminLogsCache) return;
-  const wrap = el('admin-tbl-wrap');
-  if (adminSubTab === 'exp') {
-    const rows = adminLogsCache.exports || [];
-    if (!rows.length) { wrap.innerHTML = '<p style="color:var(--ink-3)">Chưa có lượt xuất ảnh nào.</p>'; return; }
-    wrap.innerHTML = `<table class="audit-tbl"><thead><tr><th>Thời gian</th><th>Người dùng</th><th>Quyền</th><th>Chế độ</th><th>SL</th><th>Mã sản phẩm</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td style="white-space:nowrap">${esc(r.Thoi_Gian)}</td><td><b>${esc(r.Ho_Ten)}</b><br><small style="color:var(--ink-3)">${esc(r.Tai_Khoan)}</small></td><td>${esc(r.Vai_Tro)}</td><td>${esc(r.Che_Do_Gia)}</td><td><b>${esc(r.So_Luong_Anh)}</b></td><td>${esc(r.Danh_Sach_Ma)}</td></tr>`).join('') +
-      '</tbody></table>';
-  } else if (adminSubTab === 'log') {
-    const rows = adminLogsCache.logins || [];
-    if (!rows.length) { wrap.innerHTML = '<p style="color:var(--ink-3)">Chưa có lịch sử đăng nhập.</p>'; return; }
-    wrap.innerHTML = `<table class="audit-tbl"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Họ tên</th><th>Quyền</th><th>Thiết bị</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${esc(r.Thoi_Gian)}</td><td><b>${esc(r.Tai_Khoan)}</b></td><td>${esc(r.Ho_Ten)}</td><td>${esc(r.Vai_Tro)}</td><td>${esc(r.Thiet_Bi)}</td></tr>`).join('') +
-      '</tbody></table>';
-  } else {
-    const rows = adminLogsCache.orders || [];
-    if (!rows.length) { wrap.innerHTML = '<p style="color:var(--ink-3)">Chưa có đơn hàng lưu từ web.</p>'; return; }
-    wrap.innerHTML = `<table class="audit-tbl"><thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Người lập</th><th>Khách hàng</th><th>Tổng tiền</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td><b>${esc(r.Ma_Don)}</b></td><td>${esc(r.Thoi_Gian)}</td><td>${esc(r.Nguoi_Lap)}</td><td>${esc(r.Khach_Hang)}</td><td style="color:var(--brand);font-weight:700">${fmt(num(r.Tong_Tien))}</td></tr>`).join('') +
-      '</tbody></table>';
-  }
-}
-
-// ============================================================================
 // ĐẾM BADGE & ĐÓNG MODAL & KHỞI CHẠY
 // ============================================================================
 function updCounts() {
@@ -1504,6 +1924,11 @@ function updCounts() {
   el('cnt-gach').textContent = products.length;
   el('cnt-ngoi').textContent = ngoiList.length;
   el('cnt-kinh').textContent = kinhList.length;
+  el('cnt-gachbong').textContent = gachBongList.length;
+  el('cnt-tbvs').textContent = tbvsList.length;
+  el('cnt-keo').textContent = keoList.length;
+  el('cnt-ron').textContent = ronList.length;
+  el('cnt-son').textContent = sonList.length;
   el('cnt-sale').textContent = saleN;
   el('cnt-fav').textContent = favSet.size;
   el('cnt-ord').textContent = ordN;
@@ -1529,7 +1954,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModals();
 });
 
-// Khởi động ĐỒNG TÂM BÁO GIÁ V3.1
+// Khởi động ĐỒNG TÂM BÁO GIÁ V3.2
 hydrateIcons();
 updCounts();
 if (authToken) {
